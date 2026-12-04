@@ -117,23 +117,23 @@ class Tracker extends Inimigo {
     }
   }
 }
-class Sniper extends Inimigo {
+class muzzle extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#ff0000', 40, 40, 1, 0, 1, imgSmol, 1.5, 1);
+    super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgmuzzle, 1.5, 1);
   }
 
   criarTiro() {
-    // Centro do Sniper
-    let sniperX = this.xNave + this.w / 2;
-    let sniperY = this.yNave + this.h;
+    // Centro do muzzle
+    let muzzleX = this.xNave + this.w / 2;
+    let muzzleY = this.yNave + this.h;
 
     // Centro do jogador
     let jogadorX = player.xNave + 10;
     let jogadorY = player.yNave + 10;
 
-    // Distância entre o Sniper e o jogador
-    let dx = jogadorX - sniperX;
-    let dy = jogadorY - sniperY;
+    // Distância entre o muzzle e o jogador
+    let dx = jogadorX - muzzleX;
+    let dy = jogadorY - muzzleY;
 
     let distancia = sqrt(dx * dx + dy * dy);
 
@@ -143,8 +143,8 @@ class Sniper extends Inimigo {
 
     // Cria a bala na direção calculada
     return new Bullet(
-      sniperX,
-      sniperY,
+      muzzleX,
+      muzzleY,
       direcaoX,
       direcaoY,
       'orange',

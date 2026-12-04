@@ -10,6 +10,7 @@ var balaInimiga;
 var jogador;
 var powerUp;
 var imgMelhoria;
+var imgmuzzle;
 
 var somTiro;
 var derrota;
@@ -66,6 +67,7 @@ async function setup() {
   jogador = await loadImage("assets/jogador.png");
   powerUp = await loadImage("assets/powerup.png");
   imgMelhoria = await loadImage("assets/melhoria.png")
+  imgmuzzle = await loadImage("assets/muzzle.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   derrota = createAudio('assets/derrota.wav');
@@ -142,8 +144,8 @@ function criarLevel(){
     x = random(10, 30);
     y = 90;
     for (let i = 0; i < 6; i++) {
-      enemies.push(new Sniper(x, y));
-      x += random(75, 130);
+      enemies.push(new muzzle(x, y));
+      x += random(85, 110);
       y = 90 + random(0, 20);
     }
     // TRACKERS
@@ -225,6 +227,7 @@ function draw() {
     textSize(13);
     fill('white');
     text('Pontuacao: ' + score, width / 2, height / 2 + 50);
+    text('Aperte "R" para recomecar', width / 2, height / 2 + 300);
     return;
   }
   
@@ -413,7 +416,7 @@ function reloadWeapon() {
 function badGuyShot(enemy) {
   tocarTiro();
 
-  if (enemy instanceof Sniper) {
+  if (enemy instanceof muzzle) {
     let tiro = enemy.criarTiro();
 
     if (tiro) {
