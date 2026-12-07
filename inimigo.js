@@ -84,8 +84,8 @@ class Ray extends Inimigo {
 }
 
 class Speed extends Inimigo {
-  constructor(x, y) {
-    super(x, y, '#27ff0a', 40, 40, 1, 3, 1.5, imgSpeed, 1.5, 1);
+  constructor(x, y, direcao = 1) {
+    super(x, y, '#27ff0a', 40, 40, 1, 3, 1.5, imgSpeed, 1.5, direcao);
   }
 }
 
@@ -152,6 +152,118 @@ class muzzle extends Inimigo {
       16,
       16
     );
+  }
+}
+
+class Lemeca extends Inimigo {
+  constructor(x, y, estagio = "1", direcao = 1) {
+    let config = {
+      "1": {
+        w: 80,
+        h: 80,
+        vida: 4,
+        velocidade: 1,
+        intervaloTiro: 0.2,
+        imagem: imgBigy//imgLemeca1
+      },
+
+      "11": {
+        w: 40,
+        h: 40,
+        vida: 2,
+        velocidade: 2,
+        intervaloTiro: 0.4,
+        imagem: imgBigy//imgLemeca11
+      },
+
+      "12": {
+        w: 40,
+        h: 40,
+        vida: 2,
+        velocidade: 2,
+        intervaloTiro: 0.4,
+        imagem: imgBigy//imgLemeca12
+      },
+
+      "13": {
+        w: 40,
+        h: 40,
+        vida: 2,
+        velocidade: 2,
+        intervaloTiro: 0.4,
+        imagem: imgBigy//imgLemeca13
+      },
+
+      "111": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca111
+      },
+
+      "112": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca112
+      },
+
+      "121": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca121
+      },
+      "122": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca122
+      },
+      "131": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca131
+      },
+      "132": {
+        w: 10,
+        h: 10,
+        vida: 1,
+        velocidade: 3,
+        intervaloTiro: 1,
+        imagem: imgBigy//imgLemeca132
+      }
+    };
+
+    let dados = config[estagio];
+
+    // Define a escala
+    let escala = 1.5;
+
+    // Aumenta a escala dos Lemecas finais
+    if (["111", "112", "121", "122", "131", "132"].includes(estagio)) {
+      escala = 4;
+    }
+
+    super(
+      x, y, 'pink',
+      dados.w, dados.h,
+      dados.vida, dados.velocidade,
+      dados.intervaloTiro, dados.imagem, escala, direcao
+    );
+
+    this.estagio = estagio;
   }
 }
 

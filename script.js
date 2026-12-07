@@ -27,19 +27,19 @@ var orbs = [];
 var melhoria = [];
 
 // Munição do jogador
-var ammunitionCount = 4;
-var maxAmmo = 4;
+var ammunitionCount;
+var maxAmmo;
 
 var lastShot = -3000;
 var reloadTime = 2000;
 
-var lives = 3;
+var lives;
 var gameOver = false;
 var venceu = false;
 
 var damageEffect = false;
 var damageEffectStart = 0;
-var score = 0;
+var score;
 
 let tempo = 0;
 let tempoInicio = 0;
@@ -47,7 +47,7 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var level = 2;
+var level = 1;
 //let jogoCarregado = false;
 
 // CARREGAMENTO E CONFIGURAÇÃO
@@ -86,6 +86,13 @@ function criarLevel(){
   enemies = [];
   shot = [];
   badguysBullets = [];
+  orbs = [];
+  melhoria = [];
+  maxAmmo = 4;
+  ammunitionCount = 4;
+  invulneravelAte = millis() + 1000;
+  lives = 3;
+  score = 0;
 
   if(level==1){
     // TRACKERS
@@ -140,7 +147,7 @@ function criarLevel(){
       y = 90 + random(0, 20);
     }
   }
-  if(level==2){
+  else if(level==2){
     x = random(10, 30);
     y = 90;
     for (let i = 0; i < 6; i++) {
@@ -148,14 +155,11 @@ function criarLevel(){
       x += random(85, 110);
       y = 90 + random(0, 20);
     }
-    // TRACKERS
     y=-30
     for (let i = 0; i < 6; i++) {
       enemies.push(new Tracker(10 + i * 95, y));
       y = -30 + random(0, 20);
     }
-
-    //BIGY
     x = random(10, 40);
     y=350
     for (let i = 0; i < 4; i++) {
@@ -163,8 +167,6 @@ function criarLevel(){
       x += random(150, 250);
       y = 350 + random(0, 20);
     }
-
-    //SMOL
     x = random(10, 70);
     y= 300
     for (let i = 0; i < 6; i++) {
@@ -172,8 +174,6 @@ function criarLevel(){
       x += random(75, 130);
       y = 300 + random(0, 20);
     }
-
-    //TRESDA
     x = random(10, 30);
     y = 230;
     for (let i = 0; i < 6; i++) {
@@ -181,8 +181,6 @@ function criarLevel(){
       x += random(75, 130);
       y = 230 + random(0, 20);
     }
-
-    //RAY
     x = random(10, 30);
     y = 160;
     for (let i = 0; i < 6; i++) {
@@ -191,8 +189,47 @@ function criarLevel(){
       y = 160 + random(0, 20);
     }
   }
+  else if(level==3){
+    x = random(10, 30);
+    y = 90;
+    for (let i = 0; i < 6; i++) {
+      enemies.push(new muzzle(x, y));
+      x += random(85, 110);
+      y = 90 + random(0, 20);
+    }
+    x = random(0, 600);
+    y = 350 + random(0, 20);
+    enemies.push(new Lemeca(x, y, '1', -1));
+
+    x = random(0, 600);
+    y = 250 + random(0, 20);
+    enemies.push(new Lemeca(x, y, '1', 1));
+
+    x = random(10, 30);
+    y=-30
+    for (let i = 0; i < 6; i++) {
+      enemies.push(new Tracker(x, y));
+      y = -30 + random(0, 20);
+      x += random(75, 130);
+    }
+
+    y=-60
+    x = random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      enemies.push(new Tracker(x, y));
+      y = -60 + random(0, 20);
+      x += random(75, 130);
+    }
+
+    x = random(10, 30);
+    y = 160;
+    for (let i = 0; i < 6; i++) {
+      enemies.push(new Speed(x, y, -1));
+      x += random(75, 130);
+      y = 160 + random(0, 20);
+    }
+  }
 }
-// DESENHO DO JOGO
 
 function draw() {
   background(fundoTela);
@@ -227,7 +264,8 @@ function draw() {
     textSize(13);
     fill('white');
     text('Pontuacao: ' + score, width / 2, height / 2 + 50);
-    text('Aperte "R" para recomecar', width / 2, height / 2 + 300);
+    text('Aperte "R" para recomecar', width / 2, height / 2 + 290);
+    text('Aperte "Z" para ir ao proximo level', width / 2, height / 2 + 320);
     return;
   }
   
@@ -370,8 +408,28 @@ function keyPressed() {
   if (keyCode === 77) {
     tela = "menu";
   }
-}
 
+  //próximo level (z)
+  if (venceu && keyCode === 90) {
+    level++;
+    if (level > 3) {
+      level = 1;
+    }
+    criarLevel();
+    venceu = false;
+  }
+
+  //pular level
+  if(keyCode === 88){
+    venceu = false;
+    gameOver = false;
+    level++;
+    if (level > 3) {
+      level = 1;
+    }
+    criarLevel();
+  }
+}
 function gameControls() {
   if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d') || keyIsDown('D')) && player.xNave < 580) {
     player.xNave += 3;
@@ -457,6 +515,7 @@ function removeBadGuysBullets() {
   }
 }
 
+
 function collision() {
   for (let i = shot.length - 1; i >= 0; i--) {
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -471,15 +530,18 @@ function collision() {
       );
 
       if (hit) {
-        // Diminui a vida do inimigo
         enemies[j].vida--;
 
-        // Remove o tiro do jogador
         shot.splice(i, 1);
 
-        // Remove o inimigo quando sua vida chegar a zero
         if (enemies[j].vida <= 0) {
-          //chance orbe
+
+          // Verifica se é um Lemeca
+          if (enemies[j] instanceof Lemeca) {
+            dividirLemeca(enemies[j]);
+          }
+
+          // Chance de dropar orbe
           if (random() < 0.07) {
             orbs.push(new Orb(
               enemies[j].xNave + enemies[j].w / 2,
@@ -494,6 +556,7 @@ function collision() {
               imgMelhoria
             ));
           }
+
           score += 100;
           enemies.splice(j, 1);
         }
@@ -503,6 +566,7 @@ function collision() {
     }
   }
 }
+
 
 function playerCollision() {
   for (let i = badguysBullets.length - 1; i >= 0; i--) {
@@ -659,7 +723,7 @@ function melhoriaCollision() {
       melhoria[i].r * 2
     )) {
       maxAmmo++;
-      ammunitionCount++;
+      ammunitionCount = maxAmmo;
       cura.play();
       cura.elt.preservesPitch = false;
       cura.speed(random(0.7, 1.2)); 
@@ -685,4 +749,60 @@ function tocarTiro() {
   
   // Remove o elemento da página assim que o som terminar
   s.onended(() => s.remove());
+}
+
+
+function dividirLemeca(lemeca) {
+  let divisao = {
+    "1": ["11", "12", "13"],
+    "11": ["111", "112"],
+    "12": ["121", "122"],
+    "13": ["131", "132"]
+  };
+
+  let filhos = divisao[lemeca.estagio];
+
+  if (!filhos) return;
+
+  // Distância horizontal aleatória
+  //let distancia = random(40, 100);
+
+  // Posições dos descendentes
+  let posicoesX;
+  let posicoesY;
+
+  if (lemeca.estagio === "1") {
+    posicoesX = [
+      lemeca.xNave - random(100, 250), // Esquerda
+      lemeca.xNave,             // Centro
+      lemeca.xNave + random(100, 250)  // Direita
+    ];
+    posicoesY = [
+      lemeca.yNave + random(0, 50),
+      lemeca.yNave + random(0, 50),
+      lemeca.yNave + random(0, 50)
+    ];
+  } 
+  else {
+    posicoesX = [
+      lemeca.xNave - random(40, 90), // Esquerda
+      lemeca.xNave + random(40, 90)  // Direita
+    ];
+    posicoesY = [
+      lemeca.yNave + random(0, 50),
+      lemeca.yNave + random(0, 50)
+    ];
+  }
+
+  // Cria os descendentes
+  for (let i = 0; i < filhos.length; i++) {
+  enemies.push(
+  new Lemeca(
+    posicoesX[i],
+    posicoesY[i],
+    filhos[i],
+    lemeca.direcao
+    )
+    );
+  }
 }
