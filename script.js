@@ -74,6 +74,10 @@ async function setup() {
   vitoria = createAudio('assets/vitória.wav');
   cura = createAudio('assets/cura.wav')
   golpeado = createAudio('assets/hit.wav')
+  derrota.volume(0.1);
+  vitoria.volume(0.1);
+  cura.volume(0.1);
+  golpeado.volume(0.02);
 
   fonte = await loadFont("assets/Daydream.otf");
 
@@ -744,7 +748,7 @@ function tocarTiro() {
   let s = createAudio('assets/somtiroinimigo.mp3');
   s.elt.preservesPitch = false;
   s.speed(random(0.8, 1.5));
-  s.volume(0.3)
+  s.volume(0.025)
   s.play();
   
   // Remove o elemento da página assim que o som terminar
