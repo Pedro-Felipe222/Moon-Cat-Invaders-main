@@ -10,7 +10,12 @@ var balaInimiga;
 var jogador;
 var powerUp;
 var imgMelhoria;
-var imgmuzzle;
+var imgMuzzle;
+var imgPoison
+var imgLemeca1;
+var imgLemeca11;
+var imgLemeca12;
+var imgLemeca13;
 
 var somTiro;
 var derrota;
@@ -70,7 +75,12 @@ async function setup() {
   jogador = await loadImage("assets/jogador.png");
   powerUp = await loadImage("assets/powerup.png");
   imgMelhoria = await loadImage("assets/melhoria.png")
-  imgmuzzle = await loadImage("assets/muzzle.png");
+  imgMuzzle = await loadImage("assets/muzzle.png");
+  imgPoison = await loadImage("assets/poison.png");
+  imgLemeca1 = await loadImage("assets/lemeca1.png");
+  imgLemeca11 = await loadImage("assets/lemeca11.png");
+  imgLemeca12 = await loadImage("assets/lemeca12.png");
+  imgLemeca13 = await loadImage("assets/lemeca13.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   derrota = createAudio('assets/derrota.wav');
@@ -277,7 +287,7 @@ function criarLevel(){
     x= random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 100 + random(0, 20);
-      enemies.push(new Poison(x, y, 1));
+      enemies.push(new Ray(x, y, 1));
       x += random(75, 130);
     }
     x= random(10, 30);

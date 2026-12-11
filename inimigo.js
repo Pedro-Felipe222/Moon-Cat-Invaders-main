@@ -119,7 +119,7 @@ class Tracker extends Inimigo {
 }
 class muzzle extends Inimigo {
   constructor(x, y) {
-    super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgmuzzle, 1.5, 1);
+    super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgMuzzle, 1.5, 1);
   }
 
   criarTiro() {
@@ -164,7 +164,7 @@ class Lemeca extends Inimigo {
         vida: 4,
         velocidade: 1,
         intervaloTiro: 0.2,
-        imagem: imgBigy//imgLemeca1
+        imagem: imgLemeca1
       },
 
       "11": {
@@ -173,7 +173,7 @@ class Lemeca extends Inimigo {
         vida: 2,
         velocidade: 2,
         intervaloTiro: 0.4,
-        imagem: imgBigy//imgLemeca11
+        imagem: imgLemeca11
       },
 
       "12": {
@@ -182,7 +182,7 @@ class Lemeca extends Inimigo {
         vida: 2,
         velocidade: 2,
         intervaloTiro: 0.4,
-        imagem: imgBigy//imgLemeca12
+        imagem: imgLemeca12
       },
 
       "13": {
@@ -191,7 +191,7 @@ class Lemeca extends Inimigo {
         vida: 2,
         velocidade: 2,
         intervaloTiro: 0.4,
-        imagem: imgBigy//imgLemeca13
+        imagem: imgLemeca13
       },
 
       "111": {
@@ -326,7 +326,7 @@ class MotherSmol extends Smol {
 
 class Poison extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, 1.0, 0.5, imgRay, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, 1.0, 0.5, imgPoison, 1.5, direcao);
   }
 
   criarTiro() {
