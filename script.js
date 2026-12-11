@@ -17,6 +17,8 @@ var derrota;
 var vitoria;
 var cura;
 var hit;
+var block;
+var spawn;
 
 var player;
 var enemies = [];
@@ -34,6 +36,7 @@ var lastShot = -3000;
 var reloadTime = 2000;
 
 var lives;
+var shields;
 var gameOver = false;
 var venceu = false;
 
@@ -47,7 +50,7 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var level = 1;
+var level = 4;
 //let jogoCarregado = false;
 
 // CARREGAMENTO E CONFIGURAÇÃO
@@ -74,6 +77,9 @@ async function setup() {
   vitoria = createAudio('assets/vitória.wav');
   cura = createAudio('assets/cura.wav')
   golpeado = createAudio('assets/hit.wav')
+  spawn = createAudio('assets/spawn.wav')
+  block = createAudio('assets/block.wav')
+
   derrota.volume(0.1);
   vitoria.volume(0.1);
   cura.volume(0.1);
@@ -96,6 +102,7 @@ function criarLevel(){
   ammunitionCount = 4;
   invulneravelAte = millis() + 1000;
   lives = 3;
+  shields = 0;
   score = 0;
 
   if(level==1){
@@ -233,6 +240,71 @@ function criarLevel(){
       y = 160 + random(0, 20);
     }
   }
+  else if(level==4){
+    x = random(1, 519);
+    y = 90 + random(0, 20);
+    enemies.push(new Mother(x, y));
+
+    x = random(10, 70);
+    for (let i = 0; i < 6; i++) {
+      y = 230 + random(0, 20);
+      enemies.push(new Smol(x, y, 1));
+      x += random(75, 130);
+    }
+    x = random(10, 70);
+    for (let i = 0; i < 6; i++) {
+      y = 270 + random(0, 20);
+      enemies.push(new Smol(x, y));
+      x += random(75, 130);
+    }
+    x = random(10, 70);
+    for (let i = 0; i < 6; i++) {
+      y = 310 + random(0, 20);
+      enemies.push(new Smol(x, y, 1));
+      x += random(75, 130);
+    }
+    x = random(0, 600);
+    y = 350 + random(0, 20);
+    enemies.push(new Lemeca(x, y, '1', -1));
+  }
+  else if(level==5){
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 160 + random(0, 20);
+      enemies.push(new Poison(x, y));
+      x += random(75, 130);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 100 + random(0, 20);
+      enemies.push(new Poison(x, y, 1));
+      x += random(75, 130);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 40 + random(0, 20);
+      enemies.push(new muzzle(x, y));
+      x += random(75, 130);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 220 + random(0, 20);
+      enemies.push(new Ray(x, y, 1));
+      x += random(75, 130);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 280 + random(0, 20);
+      enemies.push(new Poison(x, y));
+      x += random(75, 130);
+    }
+    x = random(10, 40);
+    for (let i = 0; i < 4; i++) {
+      y = 350 + random(0, 20);
+      enemies.push(new Bigy(x, y));
+      x += random(150, 250);
+    }
+  }
 }
 
 function draw() {
@@ -240,6 +312,8 @@ function draw() {
 
   textFont(fonte)
   if (gameOver) {
+    ammunitionCount = 0;
+    golpeado.stop();
     fill(255, 0, 0, 80);
     rect(0, 0, width, height);
     fill('red');
@@ -257,6 +331,8 @@ function draw() {
 
   tempo = int((millis() - tempoInicio) / 1000);
   if (venceu) {
+    ammunitionCount
+    golpeado.stop();
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
     fill('#0094f0');
@@ -341,7 +417,7 @@ function draw() {
     text('level: '+level, 580, 92);
     textAlign(LEFT);
     textSize(30);
-    text('❤︎'.repeat(lives), 20, 42);
+    text('❤︎'.repeat(lives) + '⛊'.repeat(shields), 20, 42);
     textSize(66);
     if (ammunitionCount > 0) {
       text('⁍'.repeat(ammunitionCount), 20, 72);
@@ -349,7 +425,7 @@ function draw() {
       textSize(12);
       text('Recarregando...', 20, 68);
     }
-    if(enemies.length === 0 && !venceu){
+    if(enemies.length === 0 && !venceu && !gameOver){
       venceu = true;
       vitoria.play();
     }
@@ -416,19 +492,19 @@ function keyPressed() {
   //próximo level (z)
   if (venceu && keyCode === 90) {
     level++;
-    if (level > 3) {
+    if (level > 5) {
       level = 1;
     }
     criarLevel();
     venceu = false;
   }
 
-  //pular level
+  //pular level (x)
   if(keyCode === 88){
     venceu = false;
     gameOver = false;
     level++;
-    if (level > 3) {
+    if (level > 5) {
       level = 1;
     }
     criarLevel();
@@ -484,7 +560,14 @@ function badGuyShot(enemy) {
     if (tiro) {
       badguysBullets.push(tiro);
     }
-  } else {
+  } else if (enemy instanceof Poison) {
+    let tiro = enemy.criarTiro();
+
+    if (tiro) {
+      badguysBullets.push(tiro);
+    }
+  
+  }else {
     // Disparo normal dos outros inimigos
     badguysBullets.push(
       new Bullet(
@@ -572,40 +655,56 @@ function collision() {
 }
 
 
+
 function playerCollision() {
   for (let i = badguysBullets.length - 1; i >= 0; i--) {
-    let hit = collideRectCircle(
+
+    let bullet = badguysBullets[i];
+
+    let hit = collideRectRect(
       player.xNave,
       player.yNave,
       20,
       20,
-      badguysBullets[i].x,
-      badguysBullets[i].y,
-      5
+
+      // Posição e dimensões da bala
+      bullet.x - bullet.w / 2,
+      bullet.y - bullet.h / 2,
+      bullet.w,
+      bullet.h
     );
-    if (hit) {  
+
+    if (hit) {
       if (millis() >= invulneravelAte) {
-        if(lives>1){
-          golpeado.play();
+        if(shields > 0){
+          block.play();
+          block.elt.preservesPitch = false;
+          block.speed(random(0.8, 1.2));
+          shields--;
         }
-        lives--;
-        score -= 400;
+        else{
+          golpeado.play();
+          golpeado.elt.preservesPitch = false;
+          golpeado.speed(random(0.9, 1.2));
+          lives--;
+          score -= 400;
+        }
         damageEffect = true;
         damageEffectStart = millis();
 
-        // Ativa invencibilidade por 1 segundo
         invulneravelAte = millis() + 1000;
       }
 
       badguysBullets.splice(i, 1);
 
-      if (lives <= 0){
-        gameOver = true;
+      if (lives <= 0) {
         derrota.play();
+        gameOver = true;
       }
     }
   }
 }
+
 
 function drawDamageEffect() {
   if (damageEffect) {
@@ -637,7 +736,10 @@ function trackerCollision() {
   for (let i = enemies.length - 1; i >= 0; i--) {
 
     // Verifica se o inimigo é um Tracker
-    if (enemies[i] instanceof Tracker) {
+    if (
+      enemies[i] instanceof Tracker ||
+      enemies[i] instanceof MotherSmol
+    ) {
 
       // Verifica colisão com o jogador
       if (collideRectRect(
@@ -653,10 +755,19 @@ function trackerCollision() {
 
         // Só recebe dano se não estiver invulnerável
         if (millis() >= invulneravelAte) {
-          if(lives>1){
-            golpeado.play();
+          if(shields > 0){
+            block.play();
+            block.elt.preservesPitch = false;
+            block.speed(random(0.8, 1.2));
+            shields--;
           }
-          lives--;
+          else{
+            golpeado.play();
+            golpeado.elt.preservesPitch = false;
+            golpeado.speed(random(0.9, 1.2));
+            lives--;
+            score -= 400;
+          }
           damageEffect = true;
           damageEffectStart = millis();
           invulneravelAte = millis() + 1000;
@@ -690,7 +801,7 @@ function orbCollision() {
       orbs[i].y,
       orbs[i].r * 2
     )) {
-      lives++;
+      shields++;
       cura.play();
       cura.elt.preservesPitch = false;
       cura.speed(random(0.7, 1.2)); 
@@ -810,3 +921,5 @@ function dividirLemeca(lemeca) {
     );
   }
 }
+
+

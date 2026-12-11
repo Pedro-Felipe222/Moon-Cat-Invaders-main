@@ -66,8 +66,8 @@ class Bigy extends Inimigo {
 }
 
 class Smol extends Inimigo {
-  constructor(x, y) {
-    super(x, y, 'purple', 10, 10, 1, 1, 1.5, imgSmol, 4, -1);
+  constructor(x, y, direcao = -1) {
+    super(x, y, 'purple', 10, 10, 1, 1, 1.5, imgSmol, 4, direcao);
   }
 }
 
@@ -78,8 +78,8 @@ class Tresda extends Inimigo {
 }
 
 class Ray extends Inimigo {
-  constructor(x, y) {
-    super(x, y, 'red', 40, 40, 1, 0.5, 0.3, imgRay, 1.5, -1);
+  constructor(x, y, direcao = -1) {
+    super(x, y, 'red', 40, 40, 1, 0.5, 0.3, imgRay, 1.5, direcao);
   }
 }
 
@@ -267,3 +267,78 @@ class Lemeca extends Inimigo {
   }
 }
 
+class Mother extends Inimigo {
+  constructor(x, y) {
+    super(x, y, "pink", 80, 80, 8, 1, 9999, imgBigy, 1.5);
+
+    this.direcao = -1;
+
+    this.proximoSmol = millis() + random(8000, 10000);
+  }
+
+  automove() {
+    // Movimento horizontal
+    this.xNave += this.velocidade * this.direcao;
+
+    // Inverte a direção ao atingir as bordas
+    if (this.xNave <= 0 || this.xNave + this.w >= 600) {
+      this.direcao *= -1;
+    }
+
+    // Criação dos Smols
+    if (millis() >= this.proximoSmol) {
+      enemies.push(new MotherSmol(
+        this.xNave + this.w / 2,
+        this.yNave + this.h + 30
+      ));
+      this.proximoSmol = millis() + random(8000, 10000);
+      spawn.play();
+      spawn.speed(random(0.6, 1));
+      spawn.elt.preservesPitch = false;
+    }
+  }
+}
+
+class MotherSmol extends Smol {
+  constructor(x, y) {
+    super(x, y);
+    this.velocidade = 0.7;
+  }
+
+  automove() {
+    let centroX = this.xNave + this.w / 2;
+    let centroY = this.yNave + this.h / 2;
+
+    let jogadorX = player.xNave + 10;
+    let jogadorY = player.yNave + 10;
+
+    let dx = jogadorX - centroX;
+    let dy = jogadorY - centroY;
+
+    let distancia = sqrt(dx * dx + dy * dy);
+
+    if (distancia > 0) {
+      this.xNave += (dx / distancia) * this.velocidade;
+      this.yNave += (dy / distancia) * this.velocidade;
+    }
+  }
+}
+
+class Poison extends Inimigo {
+  constructor(x, y, direcao = -1) {
+    super(x, y, 'purple', 40, 40, 1, 1.0, 0.5, imgRay, 1.5, direcao);
+  }
+
+  criarTiro() {
+    return new Bullet(
+      this.xNave + this.w / 2,
+      this.yNave + this.h,
+      0,
+      1,
+      'purple',
+      balaInimiga,
+      40, // Largura 3 vezes maior
+      40  // Altura 3 vezes maior
+    );
+  }
+}
