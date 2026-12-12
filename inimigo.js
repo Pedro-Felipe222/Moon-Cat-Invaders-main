@@ -273,7 +273,7 @@ class Mother extends Inimigo {
 
     this.direcao = -1;
 
-    this.proximoSmol = millis() + random(8000, 10000);
+    this.proximoSmol = millis() + random(7000, 9000);
   }
 
   automove() {
@@ -291,7 +291,7 @@ class Mother extends Inimigo {
         this.xNave + this.w / 2,
         this.yNave + this.h + 30
       ));
-      this.proximoSmol = millis() + random(8000, 10000);
+      this.proximoSmol = millis() + random(7000, 9000);
       spawn.play();
       spawn.speed(random(0.6, 1));
       spawn.elt.preservesPitch = false;

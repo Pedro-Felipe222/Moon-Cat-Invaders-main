@@ -276,6 +276,10 @@ function criarLevel(){
     x = random(0, 600);
     y = 350 + random(0, 20);
     enemies.push(new Lemeca(x, y, '1', -1));
+
+    x = random(0, 600);
+    y = 350 + random(0, 20);
+    enemies.push(new Lemeca(x, y, '1', -1));
   }
   else if(level==5){
     x= random(10, 30);
@@ -496,7 +500,11 @@ function keyPressed() {
 
   //voltar ao menu
   if (keyCode === 77) {
-    tela = "menu";
+    if(tela == "menu"){
+      tela = "jogo";
+    } else{
+      tela = "menu";
+    }
   }
 
   //próximo level (z)
@@ -654,7 +662,7 @@ function collision() {
             ));
           }
 
-          score += 100;
+          score += calcularPontos(enemies[j]);
           enemies.splice(j, 1);
         }
 
@@ -932,4 +940,36 @@ function dividirLemeca(lemeca) {
   }
 }
 
+function calcularPontos(inimigo) {
 
+  // Bigy
+  if (inimigo instanceof Bigy) {
+    return 150;
+  }
+
+  if(inimigo instanceof Mother){
+    return 400;
+  }
+
+  // Lemecas
+  if (inimigo instanceof Lemeca) {
+
+    // Estágio inicial
+    if (inimigo.estagio === "1") {
+      return 150;
+    }
+
+    // Estágios intermediários
+    if (["11", "12", "13"].includes(inimigo.estagio)) {
+      return 70;
+    }
+
+    // Estágios finais
+    if (["111", "112", "121", "122", "131", "132"].includes(inimigo.estagio)) {
+      return 40;
+    }
+  }
+
+  // Pontuação padrão dos demais inimigos
+  return 100;
+}
