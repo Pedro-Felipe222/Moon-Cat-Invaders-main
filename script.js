@@ -1,3 +1,5 @@
+let canvas
+
 var fundoTela;
 var imgBigy;
 var imgSmol;
@@ -50,6 +52,7 @@ var lives;
 var shields;
 var gameOver = false;
 var venceu = false;
+var mobile = false;
 
 var damageEffect = false;
 var damageEffectStart = 0;
@@ -67,7 +70,8 @@ var level = 4;
 // CARREGAMENTO E CONFIGURAÇÃO
 
 async function setup() {
-  createCanvas(600, 700);
+  canvas = createCanvas(600, 700);
+  ajustarCanvas();
 
   fundoTela = await loadImage('assets/back.jpg');
   imgBigy = await loadImage('assets/bigy.png');
@@ -287,7 +291,7 @@ function criarLevel(){
     }
     x = random(0, 600);
     y = 350 + random(0, 20);
-    enemies.push(new Lemeca(x, y, '1', -1));
+    enemies.push(new Lemeca(x, y, '1', 1));
 
     x = random(0, 600);
     y = 350 + random(0, 20);
@@ -335,6 +339,15 @@ function criarLevel(){
 
 function draw() {
   background(fundoTela);
+
+  if (mouseIsPressed && mobile) {
+    if (mouseY > 500 && mouseX < 200) {
+      player.xNave -= 3;
+    }
+    else if (mouseY > 500 && mouseX < 400) {
+      player.xNave += 3;
+    }
+  }
 
   textFont(fonte)
   if (gameOver) {
@@ -391,6 +404,14 @@ function draw() {
   }
   
   if(tela=="jogo"){
+    if(mobile){
+      fill("rgba(217, 0, 255, 0.16)")
+      noStroke()
+      rect(0, 500, 190, 200, 30);
+      rect(205, 500, 190, 200, 30);
+      fill("rgba(255, 255, 255, 0.18)")
+      rect(410, 500, 190, 200, 30);
+    }
     // Jogador
     if (millis() >= invulneravelAte || frameCount % 10 < 7) {
       player.show();
@@ -409,20 +430,12 @@ function draw() {
     melhoriaCollision();
     removeMelhoria();
 
-    // Controles
     gameControls();
-
     trackerCollision();
-
-    // Tiros do jogador
     drawBullets();
     collision();
     removeBullets();
-
-    // Recarga do jogador
     reloadWeapon();
-
-    // Tiros do inimigo
     drawBadGuysBullets();
     playerCollision();
     drawDamageEffect();
@@ -457,19 +470,68 @@ function draw() {
     }
   }
 }
-// CONTROLES DO JOGADOR
+//mobile
+function mousePressed() {
+  userStartAudio();
+  if (tela=="menu"){
+    mobile = true;
+    criarLevel()
+    tempo = int((millis() - tempoInicio) / 1000);
+    tela = "jogo";
+  }
+  if(mobile){
+    if (tela=="jogo" && ammunitionCount > 0 && mouseY > 500 && mouseX >= 400) {
+      somTiro.rate(random(0.9, 1.2));
+      somTiro.play();
+      let b = new Bullet(
+        player.xNave + 10,
+        player.yNave,
+        0,
+        -1,
+        'white',
+        bala,
+        16,
+        16
+      );
+      shot.push(b);
+      ammunitionCount--;
+      if (ammunitionCount === 0) {
+          lastShot = millis();
+        }
+    }
+    if(venceu){
+      level++;
+      if (level > 5) {
+        level = 1;
+      }
+      criarLevel();
+      venceu = false;
+    }
+    if(gameOver){
+      gameOver = false;
+      criarLevel();
+      melhoria = []
+      orbs = []
+      score = 0;
+      ammunitionCount = 4;
+      maxAmmo = 4;
+      gameOver = false;
+      venceu = false;
+      invulneravelAte = millis() + 1000
+      lives = 3;
+    }
+  }
+}
 
 //espaço
 function keyPressed() {
-  if (keyPressed) {
     userStartAudio();
-  }
   if (keyCode === 32 && tela == "menu") {
     criarLevel()
     tempo = int((millis() - tempoInicio) / 1000);
     tela = "jogo";
   }
-  else if (keyCode === 32) {
+  else if (keyCode === 32 && !venceu && !gameOver) {
     if (ammunitionCount > 0) {
       somTiro.rate(random(0.9, 1.2));
       somTiro.play();
@@ -984,4 +1046,18 @@ function calcularPontos(inimigo) {
 
   // Pontuação padrão dos demais inimigos
   return 100;
+}
+
+function ajustarCanvas() {
+  let escala = min(
+    windowWidth / 600,
+    windowHeight / 700
+  );
+
+  canvas.elt.style.width = `${600 * escala}px`;
+  canvas.elt.style.height = `${700 * escala}px`;
+}
+
+function windowResized() {
+  ajustarCanvas();
 }
