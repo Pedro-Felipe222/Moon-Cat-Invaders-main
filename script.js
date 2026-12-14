@@ -349,7 +349,7 @@ function draw() {
         player.xNave += 3;
       }
     }
-
+  }
   textFont(fonte)
   if (gameOver) {
     ammunitionCount = 0;
@@ -471,6 +471,7 @@ function draw() {
     }
   }
 }
+
 //mobile
 function mousePressed() {
   userStartAudio();
