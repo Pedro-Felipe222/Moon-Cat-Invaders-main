@@ -200,7 +200,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca111
+        imagem: imgLemeca111
       },
 
       "112": {
@@ -209,7 +209,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca112
+        imagem: imgLemeca112
       },
 
       "121": {
@@ -218,7 +218,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca121
+        imagem: imgLemeca121
       },
       "122": {
         w: 10,
@@ -226,7 +226,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca122
+        imagem: imgLemeca122
       },
       "131": {
         w: 10,
@@ -234,7 +234,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca131
+        imagem: imgLemeca131
       },
       "132": {
         w: 10,
@@ -242,7 +242,7 @@ class Lemeca extends Inimigo {
         vida: 1,
         velocidade: 3,
         intervaloTiro: 1,
-        imagem: imgBigy//imgLemeca132
+        imagem: imgLemeca132
       }
     };
 

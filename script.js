@@ -16,6 +16,12 @@ var imgLemeca1;
 var imgLemeca11;
 var imgLemeca12;
 var imgLemeca13;
+var imgLemeca111;
+var imgLemeca112;
+var imgLemeca121;
+var imgLemeca122;
+var imgLemeca131;
+var imgLemeca132;
 
 var somTiro;
 var derrota;
@@ -81,6 +87,12 @@ async function setup() {
   imgLemeca11 = await loadImage("assets/lemeca11.png");
   imgLemeca12 = await loadImage("assets/lemeca12.png");
   imgLemeca13 = await loadImage("assets/lemeca13.png");
+  imgLemeca111 = await loadImage("assets/lemeca111.png");
+  imgLemeca112 = await loadImage("assets/lemeca112.png");
+  imgLemeca121 = await loadImage("assets/lemeca121.png");
+  imgLemeca122 = await loadImage("assets/lemeca122.png");
+  imgLemeca131 = await loadImage("assets/lemeca131.png");
+  imgLemeca132 = await loadImage("assets/lemeca132.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   derrota = createAudio('assets/derrota.wav');
