@@ -26,6 +26,7 @@ var imgLemeca131;
 var imgLemeca132;
 
 var somTiro;
+var somTiroInimigo;
 var derrota;
 var vitoria;
 var cura;
@@ -99,13 +100,13 @@ async function setup() {
   imgLemeca132 = await loadImage("assets/lemeca132.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
+  somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
   derrota = createAudio('assets/derrota.wav');
   vitoria = createAudio('assets/vitória.wav');
   cura = createAudio('assets/cura.wav')
   golpeado = createAudio('assets/hit.wav')
   spawn = createAudio('assets/spawn.wav')
   block = createAudio('assets/block.wav')
-
   derrota.volume(0.1);
   vitoria.volume(0.1);
   cura.volume(0.1);
@@ -339,14 +340,35 @@ function criarLevel(){
 
 function draw() {
   background(fundoTela);
-
-  if (mobile) {
+  if (mobile && !venceu && !gameOver) {
     for (let toque of touches) {
       if (toque.y > 500 && toque.x < 200) {
         player.xNave -= 3;
       }
       else if (toque.y > 500 && toque.x < 400) {
         player.xNave += 3;
+      }
+      else if (toque.y > 500 && toque.x < 600 && ammunitionCount > 0) {
+        somTiro.rate(random(0.9, 1.2));
+        somTiro.play();
+
+        let b = new Bullet(
+          player.xNave + 10,
+          player.yNave,
+          0,
+          -1,
+          'white',
+          bala,
+          16,
+          16
+        );
+
+        shot.push(b);
+        ammunitionCount--;
+
+        if (ammunitionCount === 0) {
+          lastShot = millis();
+        }
       }
     }
   }
@@ -505,38 +527,14 @@ function mousePressed() {
     }
   }
 }
-
+/*
 function touchStarted() {
-  userStartAudio();
-
   if (mobile && tela == "jogo" &&
-      ammunitionCount > 0 &&
-      mouseY > 500 && mouseX >= 400) {
+    ammunitionCount > 0 &&
+    mouseY > 500 && mouseX >= 400) {
 
-    somTiro.rate(random(0.9, 1.2));
-    somTiro.play();
-
-    let b = new Bullet(
-      player.xNave + 10,
-      player.yNave,
-      0,
-      -1,
-      'white',
-      bala,
-      16,
-      16
-    );
-
-    shot.push(b);
-    ammunitionCount--;
-
-    if (ammunitionCount === 0) {
-      lastShot = millis();
-    }
-  }
-
-  return false;
-}
+    
+}*/
 
 //espaço
 function keyPressed() {
@@ -659,7 +657,8 @@ function reloadWeapon() {
 
 
 function badGuyShot(enemy) {
-  tocarTiro();
+  somTiroInimigo.play()
+  somTiroInimigo.rate(random(0.8, 1.5));
 
   if (enemy instanceof muzzle) {
     let tiro = enemy.criarTiro();
@@ -962,16 +961,7 @@ function removeMelhoria() {
   }
 }
 
-function tocarTiro() {
-  let s = createAudio('assets/somtiroinimigo.mp3');
-  s.elt.preservesPitch = false;
-  s.speed(random(0.8, 1.5));
-  s.volume(0.025)
-  s.play();
-  
-  // Remove o elemento da página assim que o som terminar
-  s.onended(() => s.remove());
-}
+
 
 
 function dividirLemeca(lemeca) {
