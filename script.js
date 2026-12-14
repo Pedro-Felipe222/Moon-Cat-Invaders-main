@@ -340,14 +340,15 @@ function criarLevel(){
 function draw() {
   background(fundoTela);
 
-  if (mouseIsPressed && mobile) {
-    if (mouseY > 500 && mouseX < 200) {
-      player.xNave -= 3;
+  if (mobile) {
+    for (let toque of touches) {
+      if (toque.y > 500 && toque.x < 200) {
+        player.xNave -= 3;
+      }
+      else if (toque.y > 500 && toque.x < 400) {
+        player.xNave += 3;
+      }
     }
-    else if (mouseY > 500 && mouseX < 400) {
-      player.xNave += 3;
-    }
-  }
 
   textFont(fonte)
   if (gameOver) {
@@ -480,25 +481,6 @@ function mousePressed() {
     tela = "jogo";
   }
   if(mobile){
-    if (tela=="jogo" && ammunitionCount > 0 && mouseY > 500 && mouseX >= 400) {
-      somTiro.rate(random(0.9, 1.2));
-      somTiro.play();
-      let b = new Bullet(
-        player.xNave + 10,
-        player.yNave,
-        0,
-        -1,
-        'white',
-        bala,
-        16,
-        16
-      );
-      shot.push(b);
-      ammunitionCount--;
-      if (ammunitionCount === 0) {
-          lastShot = millis();
-        }
-    }
     if(venceu){
       level++;
       if (level > 5) {
@@ -521,6 +503,38 @@ function mousePressed() {
       lives = 3;
     }
   }
+}
+
+function touchStarted() {
+  userStartAudio();
+
+  if (mobile && tela == "jogo" &&
+      ammunitionCount > 0 &&
+      mouseY > 500 && mouseX >= 400) {
+
+    somTiro.rate(random(0.9, 1.2));
+    somTiro.play();
+
+    let b = new Bullet(
+      player.xNave + 10,
+      player.yNave,
+      0,
+      -1,
+      'white',
+      bala,
+      16,
+      16
+    );
+
+    shot.push(b);
+    ammunitionCount--;
+
+    if (ammunitionCount === 0) {
+      lastShot = millis();
+    }
+  }
+
+  return false;
 }
 
 //espaço
