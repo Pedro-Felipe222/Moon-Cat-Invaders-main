@@ -305,6 +305,7 @@ class MotherSmol extends Smol {
   constructor(x, y) {
     super(x, y);
     this.velocidade = 0.7;
+    this.imagem = imgMotherSmol;
   }
 
   automove() {
@@ -349,7 +350,7 @@ class Poison extends Inimigo {
 
 class FishBone extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, 1, 1, imgTresda, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, 1, 1, imgFishBones, 1.5, direcao);
     this.recuperacao = 0;
   }
 
@@ -367,6 +368,26 @@ class FishBone extends Inimigo {
     }
     else{
       return; // Não se move se a vida for menor que 0
+    }
+  }
+  
+  show() {
+    if (this.vida >= 1) {
+      image(
+      this.imagem,
+      this.xNave - (this.imgW - this.w) / 2,
+      this.yNave - (this.imgH - this.h) / 2,
+      this.imgW,
+      this.imgH
+      );
+    } else{
+      image(
+        imgFishBones2,
+        this.xNave - (this.imgW - this.w) / 2,
+        this.yNave - (this.imgH - this.h) / 2,
+        this.imgW,
+        this.imgH
+      );
     }
   }
 

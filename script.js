@@ -27,6 +27,9 @@ var imgLemeca131;
 var imgLemeca132;
 var imgTiroFishBone
 var imgTiroPoison
+var imgMotherSmol
+var imgFishBones
+var imgFishBones2
 
 var somTiro;
 var somTiroInimigo;
@@ -104,6 +107,9 @@ async function setup() {
   imgLemeca132 = await loadImage("assets/lemeca132.png");
   imgTiroFishBone = await loadImage("assets/tirofishbones.png");
   imgTiroPoison = await loadImage("assets/tiropoison.png");
+  imgMotherSmol = await loadImage("assets/mothersmol.png");
+  imgFishBones = await loadImage("assets/fishbones.png");
+  imgFishBones2 = await loadImage("assets/fishbones2.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -386,7 +392,7 @@ function draw() {
   background(fundoTela);
   if (mobile && !venceu && !gameOver && touches.length > 0) {
     let ultimoToque = touches[touches.length - 1];
-    let velocidade = 3;
+    let velocidade = 5;
     if (ultimoToque.x < player.xNave - velocidade) {
       player.xNave -= velocidade;
     } 
