@@ -124,6 +124,8 @@ class muzzle extends Inimigo {
 
   criarTiro() {
     // Centro do muzzle
+    somTiroInimigo.play()
+    somTiroInimigo.rate(random(0.8, 1.5));
     let muzzleX = this.xNave + this.w / 2;
     let muzzleY = this.yNave + this.h;
 
@@ -330,6 +332,8 @@ class Poison extends Inimigo {
   }
 
   criarTiro() {
+    somTiroInimigo.play()
+    somTiroInimigo.rate(random(0.8, 1.5));
     return new Bullet(
       this.xNave + this.w / 2,
       this.yNave + this.h,
@@ -340,5 +344,59 @@ class Poison extends Inimigo {
       40, // Largura 3 vezes maior
       40  // Altura 3 vezes maior
     );
+  }
+}
+
+class FishBone extends Inimigo {
+  constructor(x, y, direcao = -1) {
+    super(x, y, 'purple', 40, 40, 1, 1, 1, imgTresda, 1.5, direcao);
+    this.recuperacao = 0;
+  }
+
+  automove(speed, limit) {
+    if (this.vida > 0) {
+      this.xNave += speed * this.velocidade * this.direcao;
+
+      if (this.direcao == 1 && this.xNave > limit + 10) {
+        this.xNave = -this.w;
+      }
+
+      if (this.direcao == -1 && this.xNave < -this.w - 10) {
+        this.xNave = limit;
+      }
+    }
+    else{
+      return; // Não se move se a vida for menor que 0
+    }
+  }
+
+  criarTiro() {
+    if(this.vida>0){
+      somTiroInimigo.play()
+      somTiroInimigo.rate(random(0.8, 1.5));
+      return new Bullet(
+        this.xNave + this.w / 2,
+        this.yNave + this.h,
+        0,
+        1,
+        'white',
+        balaInimiga,
+        16, // Largura 3 vezes maior
+        16,  // Altura 3 vezes maior
+        2
+      );
+    }
+  }
+
+  incapacitado() {
+    if (this.vida < 1 && this.recuperacao === 0) {
+      this.recuperacao = millis();
+    }
+
+    // 2. Já passou 20 segundos?
+    if (this.recuperacao !== 0 && millis() - this.recuperacao >= 30000) {
+      this.vida = 1;
+      this.recuperacao = 0; // para a contagem
+    }
   }
 }

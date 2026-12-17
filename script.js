@@ -1,4 +1,5 @@
 let canvas
+let tempoUltimoTiro
 
 var fundoTela;
 var imgBigy;
@@ -65,7 +66,8 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var level = 4;
+var level = 6;
+var x = 0
 //let jogoCarregado = false;
 
 // CARREGAMENTO E CONFIGURAÇÃO
@@ -131,6 +133,7 @@ function criarLevel(){
   lives = 3;
   shields = 0;
   score = 0;
+  tempoUltimoTiro = 0;
 
   if(level==1){
     // TRACKERS
@@ -298,6 +301,7 @@ function criarLevel(){
     y = 350 + random(0, 20);
     enemies.push(new Lemeca(x, y, '1', -1));
   }
+
   else if(level==5){
     x= random(10, 30);
     for (let i = 0; i < 6; i++) {
@@ -336,39 +340,78 @@ function criarLevel(){
       x += random(150, 250);
     }
   }
+
+  else if(level==6){
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 340 + random(0, 20);
+      enemies.push(new FishBone(x, y, 1));
+      x += random(75, 125);
+    }
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 280 + random(0, 20);
+      enemies.push(new FishBone(x, y));
+      x += random(75, 125);
+    }
+    x=random(0, 519);
+    y = 60 + random(0, 20);
+    enemies.push(new Lemeca(x, y));
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 160 + random(0, 20);
+      enemies.push(new FishBone(x, y));
+      x += random(75, 125);
+    }
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 220 + random(0, 20);
+      enemies.push(new FishBone(x, y, 1));
+      x += random(75, 125);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = -30 + random(0, 20);
+      enemies.push(new Tracker(x, y));
+      x += random(75, 130);
+    }
+  }
 }
 
 function draw() {
   background(fundoTela);
-  if (mobile && !venceu && !gameOver) {
-    for (let toque of touches) {
-      if (toque.y > 500 && toque.x < 200) {
-        player.xNave -= 3;
-      }
-      else if (toque.y > 500 && toque.x < 400) {
-        player.xNave += 3;
-      }
-      else if (toque.y > 500 && toque.x < 600 && ammunitionCount > 0) {
-        somTiro.rate(random(0.9, 1.2));
-        somTiro.play();
+  if (mobile && !venceu && !gameOver && touches.length > 0) {
+    let ultimoToque = touches[touches.length - 1];
+    let velocidade = 3;
+    if (ultimoToque.x < player.xNave - velocidade) {
+      player.xNave -= velocidade;
+    } 
+    else if (ultimoToque.x > player.xNave + velocidade) {
+      player.xNave += velocidade;
+    } 
+    else {
+      player.xNave = ultimoToque.x;
+    }
 
-        let b = new Bullet(
-          player.xNave + 10,
-          player.yNave,
-          0,
-          -1,
-          'white',
-          bala,
-          16,
-          16
-        );
+    if (ammunitionCount > 0 && millis() - tempoUltimoTiro >= 500) {
+      somTiro.rate(random(0.9, 1.2));
+      somTiro.play();
 
-        shot.push(b);
-        ammunitionCount--;
-
-        if (ammunitionCount === 0) {
-          lastShot = millis();
-        }
+      let b = new Bullet(
+        player.xNave + 10,
+        player.yNave,
+        0,
+        -1,
+        'white',
+        bala,
+        16,
+        16
+      );
+      shot.push(b);
+      ammunitionCount--;
+      tempoUltimoTiro = millis();
+      if (ammunitionCount === 0) {
+        lastShot = millis();
       }
     }
   }
@@ -427,14 +470,6 @@ function draw() {
   }
   
   if(tela=="jogo"){
-    if(mobile){
-      fill("rgba(217, 0, 255, 0.16)")
-      noStroke()
-      rect(0, 500, 190, 200, 30);
-      rect(205, 500, 190, 200, 30);
-      fill("rgba(255, 255, 255, 0.18)")
-      rect(410, 500, 190, 200, 30);
-    }
     // Jogador
     if (millis() >= invulneravelAte || frameCount % 10 < 7) {
       player.show();
@@ -463,6 +498,7 @@ function draw() {
     playerCollision();
     drawDamageEffect();
     removeBadGuysBullets();
+    limparFishBones();
 
     fill('white');
     textSize(15);
@@ -527,14 +563,6 @@ function mousePressed() {
     }
   }
 }
-/*
-function touchStarted() {
-  if (mobile && tela == "jogo" &&
-    ammunitionCount > 0 &&
-    mouseY > 500 && mouseX >= 400) {
-
-    
-}*/
 
 //espaço
 function keyPressed() {
@@ -597,7 +625,7 @@ function keyPressed() {
   //próximo level (z)
   if (venceu && keyCode === 90) {
     level++;
-    if (level > 5) {
+    if (level > 6) {
       level = 1;
     }
     criarLevel();
@@ -609,7 +637,7 @@ function keyPressed() {
     venceu = false;
     gameOver = false;
     level++;
-    if (level > 5) {
+    if (level > 6) {
       level = 1;
     }
     criarLevel();
@@ -657,16 +685,13 @@ function reloadWeapon() {
 
 
 function badGuyShot(enemy) {
-  somTiroInimigo.play()
-  somTiroInimigo.rate(random(0.8, 1.5));
-
   if (enemy instanceof muzzle) {
     let tiro = enemy.criarTiro();
 
     if (tiro) {
       badguysBullets.push(tiro);
     }
-  } else if (enemy instanceof Poison) {
+  } else if (enemy instanceof Poison || enemy instanceof FishBone) {
     let tiro = enemy.criarTiro();
 
     if (tiro) {
@@ -675,6 +700,8 @@ function badGuyShot(enemy) {
   
   }else {
     // Disparo normal dos outros inimigos
+    somTiroInimigo.play()
+    somTiroInimigo.rate(random(0.8, 1.5));
     badguysBullets.push(
       new Bullet(
         enemy.xNave + enemy.w / 2,
@@ -712,6 +739,11 @@ function removeBadGuysBullets() {
 function collision() {
   for (let i = shot.length - 1; i >= 0; i--) {
     for (let j = enemies.length - 1; j >= 0; j--) {
+      //ignora fishbone incapacitado
+      if (enemies[j].vida < 1) {
+        continue;
+      }
+
       let hit = collideRectCircle(
         enemies[j].xNave,
         enemies[j].yNave,
@@ -727,7 +759,7 @@ function collision() {
 
         shot.splice(i, 1);
 
-        if (enemies[j].vida <= 0) {
+        if (enemies[j].vida <1) {
 
           // Verifica se é um Lemeca
           if (enemies[j] instanceof Lemeca) {
@@ -751,7 +783,12 @@ function collision() {
           }
 
           score += calcularPontos(enemies[j]);
-          enemies.splice(j, 1);
+          if (enemies[j] instanceof FishBone) { 
+            enemies[j].incapacitado()
+          }
+          else {
+            enemies.splice(j, 1);
+          }
         }
 
         break;
@@ -786,14 +823,24 @@ function playerCollision() {
           block.play();
           block.elt.preservesPitch = false;
           block.speed(random(0.8, 1.2));
-          shields--;
+          if (bullet.dano >= shields){
+            shields = 0;
+          }
+          else{
+            shields-= bullet.dano;
+          }
         }
         else{
           golpeado.play();
           golpeado.elt.preservesPitch = false;
           golpeado.speed(random(0.9, 1.2));
-          lives--;
-          score -= 400;
+          if (bullet.dano >= lives){
+            lives = 0;
+          }
+          else{
+            lives-= bullet.dano;
+          }
+          score -= 400*bullet.dano;
         }
         damageEffect = true;
         damageEffectStart = millis();
@@ -827,6 +874,7 @@ function drawEnemies() {
   for (let i = 0; i < enemies.length; i++) {
     enemies[i].show();
     enemies[i].automove(1, width);
+    enemies[i].incapacitado?.();
   }
 }
 
@@ -1049,6 +1097,10 @@ function calcularPontos(inimigo) {
     }
   }
 
+  else if(inimigo instanceof FishBone){
+    return 0;
+  }
+
   // Pontuação padrão dos demais inimigos
   return 100;
 }
@@ -1065,4 +1117,17 @@ function ajustarCanvas() {
 
 function windowResized() {
   ajustarCanvas();
+}
+
+function limparFishBones() {
+  // Se existir qualquer inimigo que NÃO seja FishBone, ainda não acabou
+  let sobrouOutroInimigo = enemies.some(e => !(e instanceof FishBone));
+  if (sobrouOutroInimigo) {
+    return;
+  }
+  // Aqui só restam FishBones: remove cada um e dá +100 pontos
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    score += 100;
+    enemies.splice(i, 1);
+  }
 }

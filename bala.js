@@ -8,13 +8,15 @@ class Bullet {
   #imagem;
   #w;
   #h;
+  #dano;
 
-  constructor(x, y, dx, dy, cor, imagem = null, w = 16, h = 16) {
+  constructor(x, y, dx, dy, cor, imagem = null, w = 16, h = 16, dano=1) {
     this.#x = x;
     this.#y = y;
     this.#dx = dx;
     this.#dy = dy;
     this.#cor = cor;
+    this.#dano = dano;
     this.#imagem = imagem;
     this.#w = w;
     this.#h = h;
@@ -28,7 +30,7 @@ class Bullet {
   get imagem() { return this.#imagem; }
   get w() { return this.#w; }
   get h() { return this.#h; }
-
+  get dano() { return this.#dano; }
   set x(valor) { this.#x = valor; }
   set y(valor) { this.#y = valor; }
   set dx(valor) { this.#dx = valor; }
