@@ -340,7 +340,7 @@ class Poison extends Inimigo {
       0,
       1,
       'purple',
-      balaInimiga,
+      imgTiroPoison,
       40, // Largura 3 vezes maior
       40  // Altura 3 vezes maior
     );
@@ -380,9 +380,9 @@ class FishBone extends Inimigo {
         0,
         1,
         'white',
-        balaInimiga,
-        16, // Largura 3 vezes maior
-        16,  // Altura 3 vezes maior
+        imgTiroFishBone,
+        16,
+        16, 
         2
       );
     }

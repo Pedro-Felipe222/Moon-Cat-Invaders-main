@@ -25,6 +25,8 @@ var imgLemeca121;
 var imgLemeca122;
 var imgLemeca131;
 var imgLemeca132;
+var imgTiroFishBone
+var imgTiroPoison
 
 var somTiro;
 var somTiroInimigo;
@@ -100,6 +102,8 @@ async function setup() {
   imgLemeca122 = await loadImage("assets/lemeca122.png");
   imgLemeca131 = await loadImage("assets/lemeca131.png");
   imgLemeca132 = await loadImage("assets/lemeca132.png");
+  imgTiroFishBone = await loadImage("assets/tirofishbones.png");
+  imgTiroPoison = await loadImage("assets/tiropoison.png");
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -795,8 +799,6 @@ function collision() {
     }
   }
 }
-
-
 
 function playerCollision() {
   for (let i = badguysBullets.length - 1; i >= 0; i--) {
