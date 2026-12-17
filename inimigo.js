@@ -271,7 +271,7 @@ class Lemeca extends Inimigo {
 
 class Mother extends Inimigo {
   constructor(x, y) {
-    super(x, y, "pink", 80, 80, 8, 1, 9999, imgBigy, 1.5);
+    super(x, y, "pink", 80, 80, 8, 1, 9999, imgMother, 1.5);
 
     this.direcao = -1;
 

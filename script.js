@@ -30,6 +30,7 @@ var imgTiroPoison
 var imgMotherSmol
 var imgFishBones
 var imgFishBones2
+var imgMother
 
 var somTiro;
 var somTiroInimigo;
@@ -110,6 +111,7 @@ async function setup() {
   imgMotherSmol = await loadImage("assets/mothersmol.png");
   imgFishBones = await loadImage("assets/fishbones.png");
   imgFishBones2 = await loadImage("assets/fishbones2.png");
+  imgMother = await loadImage("assets/mother.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -542,14 +544,14 @@ function draw() {
 //mobile
 function mousePressed() {
   userStartAudio();
-  if (tela=="menu"){
+  if (tela=="menu" && mouseY<500){
     mobile = true;
     criarLevel()
     tempo = int((millis() - tempoInicio) / 1000);
     tela = "jogo";
   }
   if(mobile){
-    if(venceu){
+    if(venceu && mouseY<500){
       level++;
       if (level > 5) {
         level = 1;
@@ -557,7 +559,7 @@ function mousePressed() {
       criarLevel();
       venceu = false;
     }
-    if(gameOver){
+    if(gameOver && mouseY<500){
       gameOver = false;
       criarLevel();
       melhoria = []
