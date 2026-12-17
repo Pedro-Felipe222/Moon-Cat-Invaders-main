@@ -392,27 +392,26 @@ function draw() {
     else {
       player.xNave = ultimoToque.x;
     }
-
-    if (ammunitionCount > 0 && millis() - tempoUltimoTiro >= 500) {
-      somTiro.rate(random(0.9, 1.2));
-      somTiro.play();
-
-      let b = new Bullet(
-        player.xNave + 10,
-        player.yNave,
-        0,
-        -1,
-        'white',
-        bala,
-        16,
-        16
-      );
-      shot.push(b);
-      ammunitionCount--;
-      tempoUltimoTiro = millis();
-      if (ammunitionCount === 0) {
-        lastShot = millis();
-      }
+  }
+  if (mobile && !venceu && !gameOver && ammunitionCount > 0 &&
+    millis() - tempoUltimoTiro >= 150) {
+    somTiro.rate(random(0.9, 1.2));
+    somTiro.play();
+    let b = new Bullet(
+      player.xNave + 10,
+      player.yNave,
+      0,
+      -1,
+      'white',
+      bala,
+      16,
+      16
+    );
+    shot.push(b);
+    ammunitionCount--;
+    tempoUltimoTiro = millis();
+    if (ammunitionCount === 0) {
+      lastShot = millis();
     }
   }
   textFont(fonte)
