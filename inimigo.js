@@ -61,38 +61,38 @@ class Inimigo extends Nave {
 
 class Bigy extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'pink', 80, 80, 4, 1, 1, imgBigy, 1.5, 1);
+    super(x, y, 'pink', 80, 80, 4, random(0.9,1.1), 1, imgBigy, 1.5, 1);
   }
 }
 
 class Smol extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 10, 10, 1, 1, 1.5, imgSmol, 4, direcao);
+    super(x, y, 'purple', 10, 10, 1, random(0.9,1.1), 1.5, imgSmol, 4, direcao);
   }
 }
 
 class Tresda extends Inimigo {
   constructor(x, y, direcao = "1") {
-    super(x, y, 'white', 40, 40, 1, 1, 1, imgTresda, 1.5, direcao);
+    super(x, y, 'white', 40, 40, 1, random(0.9,1.1), 1, imgTresda, 1.5, direcao);
   }
 }
 
 class Ray extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'red', 40, 40, 1, 0.5, 0.3, imgRay, 1.5, direcao);
+    super(x, y, 'red', 40, 40, 1, random(0.4,0.6), 0.3, imgRay, 1.5, direcao);
   }
 }
 
 class Speed extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, '#27ff0a', 40, 40, 1, 3, 1.5, imgSpeed, 1.5, direcao);
+    super(x, y, '#27ff0a', 40, 40, 1, random(2.9,3.1), 1.5, imgSpeed, 1.5, direcao);
   }
 }
 
 
 class Tracker extends Inimigo {
   constructor(x, y) {
-    super(x, y, "#f97901", 40, 40, 2, 0.23, 999999, imgTracker, 1.5);
+    super(x, y, "#f97901", 40, 40, 2, random(0.2,0.3), 999999, imgTracker, 1.5);
   }
 
   automove() {
@@ -164,7 +164,7 @@ class Lemeca extends Inimigo {
         w: 80,
         h: 80,
         vida: 4,
-        velocidade: 1,
+        velocidade: random(0.9,1.1),
         intervaloTiro: 0.2,
         imagem: imgLemeca1
       },
@@ -173,7 +173,7 @@ class Lemeca extends Inimigo {
         w: 40,
         h: 40,
         vida: 2,
-        velocidade: 2,
+        velocidade: random(1.9,2.1),
         intervaloTiro: 0.4,
         imagem: imgLemeca11
       },
@@ -182,7 +182,7 @@ class Lemeca extends Inimigo {
         w: 40,
         h: 40,
         vida: 2,
-        velocidade: 2,
+        velocidade: random(1.9,2.1),
         intervaloTiro: 0.4,
         imagem: imgLemeca12
       },
@@ -191,7 +191,7 @@ class Lemeca extends Inimigo {
         w: 40,
         h: 40,
         vida: 2,
-        velocidade: 2,
+        velocidade: random(1.9,2.1),
         intervaloTiro: 0.4,
         imagem: imgLemeca13
       },
@@ -200,7 +200,7 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca111
       },
@@ -209,7 +209,7 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca112
       },
@@ -218,7 +218,7 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca121
       },
@@ -226,7 +226,7 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca122
       },
@@ -234,7 +234,7 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca131
       },
@@ -242,18 +242,14 @@ class Lemeca extends Inimigo {
         w: 10,
         h: 10,
         vida: 1,
-        velocidade: 3,
+        velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca132
       }
     };
 
     let dados = config[estagio];
-
-    // Define a escala
     let escala = 1.5;
-
-    // Aumenta a escala dos Lemecas finais
     if (["111", "112", "121", "122", "131", "132"].includes(estagio)) {
       escala = 4;
     }
@@ -271,7 +267,7 @@ class Lemeca extends Inimigo {
 
 class Mother extends Inimigo {
   constructor(x, y) {
-    super(x, y, "pink", 80, 80, 8, 1, 9999, imgMother, 1.5);
+    super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5);
 
     this.direcao = -1;
 
@@ -304,7 +300,7 @@ class Mother extends Inimigo {
 class MotherSmol extends Smol {
   constructor(x, y) {
     super(x, y);
-    this.velocidade = 0.7;
+    this.velocidade = random(0.6,0.8);
     this.imagem = imgMotherSmol;
   }
 
@@ -329,7 +325,7 @@ class MotherSmol extends Smol {
 
 class Poison extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, 1.0, 0.5, imgPoison, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 0.5, imgPoison, 1.5, direcao);
   }
 
   criarTiro() {
@@ -350,7 +346,7 @@ class Poison extends Inimigo {
 
 class FishBone extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, 1, 1, imgFishBones, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 1, imgFishBones, 1.5, direcao);
     this.recuperacao = 0;
   }
 

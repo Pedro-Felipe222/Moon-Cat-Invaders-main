@@ -153,6 +153,7 @@ async function setup() {
 }
 
 function criarLevel(){
+  tempoJogo = int((tempoJogo-tempoInicio) / 1000)
   player = new Nave(300, 650, 'red', jogador);
   tempoInicio = millis()
   enemies = [];
@@ -838,7 +839,7 @@ function collision() {
 
           // Só toca o som se NÃO (!) for esse caso
           if (!ehLemecaSemSom) {
-            eliminacao.rate(random(0.5, 1.0));
+            eliminacao.rate(random(0.6, 1.1));
             eliminacao.play();
           }
 
