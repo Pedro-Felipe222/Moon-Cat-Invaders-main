@@ -19,7 +19,7 @@ class Inimigo extends Nave {
     this.imgH = a * escala;
     this.#direcao = direcao;
 
-    this.#nextShot = millis() + random(1000, 7000) * intervaloTiro;
+    this.#nextShot = tempoJogo + random(1000, 7000) * intervaloTiro;
   }
 
   get vida() { return this.#vida; }
@@ -72,8 +72,8 @@ class Smol extends Inimigo {
 }
 
 class Tresda extends Inimigo {
-  constructor(x, y) {
-    super(x, y, 'white', 40, 40, 1, 1, 1, imgTresda, 1.5, 1);
+  constructor(x, y, direcao = "1") {
+    super(x, y, 'white', 40, 40, 1, 1, 1, imgTresda, 1.5, direcao);
   }
 }
 
@@ -275,7 +275,7 @@ class Mother extends Inimigo {
 
     this.direcao = -1;
 
-    this.proximoSmol = millis() + random(7000, 9000);
+    this.proximoSmol = tempoJogo + random(7000, 9000);
   }
 
   automove() {
@@ -288,12 +288,12 @@ class Mother extends Inimigo {
     }
 
     // Criação dos Smols
-    if (millis() >= this.proximoSmol) {
+    if (tempoJogo >= this.proximoSmol) {
       enemies.push(new MotherSmol(
         this.xNave + this.w / 2,
         this.yNave + this.h + 30
       ));
-      this.proximoSmol = millis() + random(7000, 9000);
+      this.proximoSmol = tempoJogo + random(7000, 9000);
       spawn.play();
       spawn.speed(random(0.6, 1));
       spawn.elt.preservesPitch = false;
@@ -411,11 +411,11 @@ class FishBone extends Inimigo {
 
   incapacitado() {
     if (this.vida < 1 && this.recuperacao === 0) {
-      this.recuperacao = millis();
+      this.recuperacao = tempoJogo;
     }
-
-    // 2. Já passou 20 segundos?
-    if (this.recuperacao !== 0 && millis() - this.recuperacao >= 30000) {
+    if (this.recuperacao !== 0 && tempoJogo - this.recuperacao >= 30000) {
+      fishBonesRespawn.play()
+      fishBonesRespawn.rate(random(0.8, 1.2))
       this.vida = 1;
       this.recuperacao = 0; // para a contagem
     }

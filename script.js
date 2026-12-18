@@ -1,5 +1,8 @@
 let canvas
 let tempoUltimoTiro
+let tempoJogo = 0;
+let ultimoFrame = 0;
+let jogoPausado = false;
 
 var fundoTela;
 var imgBigy;
@@ -40,6 +43,10 @@ var cura;
 var hit;
 var block;
 var spawn;
+var lemecaSplit
+var fishBonesHit
+var fishBonesRespawn
+var eliminacao
 
 var player;
 var enemies = [];
@@ -74,9 +81,18 @@ var tela = "menu";
 let jogoCarregado = false;
 var level = 6;
 var x = 0
-//let jogoCarregado = false;
 
-// CARREGAMENTO E CONFIGURAÇÃO
+/*
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if(tela=="jogo"){
+      tela="pausa"
+    } else {
+    ultimoFrame = millis();
+    } 
+  }
+});
+*/
 
 async function setup() {
   canvas = createCanvas(600, 700);
@@ -121,9 +137,14 @@ async function setup() {
   golpeado = createAudio('assets/hit.wav')
   spawn = createAudio('assets/spawn.wav')
   block = createAudio('assets/block.wav')
+  lemecaSplit = await loadSound('assets/lemecasplit.wav')
+  fishBonesHit = await loadSound('assets/fishbonehit.wav')
+  fishBonesRespawn = await loadSound('assets/fishbonesrespawn.wav')
+  eliminacao = await loadSound('assets/elimination.wav')
+
   derrota.volume(0.1);
   vitoria.volume(0.1);
-  cura.volume(0.1);
+  cura.volume(0.08);
   golpeado.volume(0.02);
 
   fonte = await loadFont("assets/Daydream.otf");
@@ -141,7 +162,6 @@ function criarLevel(){
   melhoria = [];
   maxAmmo = 4;
   ammunitionCount = 4;
-  invulneravelAte = millis() + 1000;
   lives = 3;
   shields = 0;
   score = 0;
@@ -213,26 +233,18 @@ function criarLevel(){
       enemies.push(new Tracker(10 + i * 95, y));
       y = -30 + random(0, 20);
     }
-    x = random(10, 40);
-    y=350
-    for (let i = 0; i < 4; i++) {
-      enemies.push(new Bigy(x, y));
-      x += random(150, 250);
-      y = 350 + random(0, 20);
-    }
+    
     x = random(10, 70);
-    y= 300
     for (let i = 0; i < 6; i++) {
-      enemies.push(new Smol(x, y));
+      y = 240 + random(0, 20);
+      enemies.push(new Smol(x, y, 1));
       x += random(75, 130);
-      y = 300 + random(0, 20);
     }
     x = random(10, 30);
-    y = 230;
     for (let i = 0; i < 6; i++) {
-      enemies.push(new Tresda(x, y));
+      y = 280 + random(0, 20);
+      enemies.push(new Tresda(x, y, -1));
       x += random(75, 130);
-      y = 230 + random(0, 20);
     }
     x = random(10, 30);
     y = 160;
@@ -240,6 +252,12 @@ function criarLevel(){
       enemies.push(new Ray(x, y));
       x += random(75, 130);
       y = 160 + random(0, 20);
+    }
+    x = random(10, 40);
+    for (let i = 0; i < 4; i++) {
+      y = 350 + random(0, 20);
+      enemies.push(new Bigy(x, y));
+      x += random(150, 250);
     }
   }
   else if(level==3){
@@ -392,6 +410,13 @@ function criarLevel(){
 
 function draw() {
   background(fundoTela);
+  if (!jogoPausado) {
+    let agora = millis();
+    tempoJogo += agora - ultimoFrame;
+    ultimoFrame = agora;
+  } else {
+    ultimoFrame = millis();
+  }
   if (mobile && !venceu && !gameOver && touches.length > 0) {
     let ultimoToque = touches[touches.length - 1];
     let velocidade = 5;
@@ -465,6 +490,12 @@ function draw() {
     return;
   }
   
+  if(tela=="pausa"){
+    fill('white')
+    textSize(25);
+    textAlign(CENTER, CENTER);
+    text('Pausado', width / 2, height / 2);
+  }
   if(tela =="menu"){
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
@@ -514,7 +545,7 @@ function draw() {
     fill('white');
     textSize(15);
     textAlign(RIGHT);
-    text(tempo + ' ◷', 580, 32);
+    text((tempoJogo/1000).toFixed(0) + ' ◷', 580, 32);
     /*
     text(enemies.length, 580, 100);
     text(orbs.length, 580, 120);
@@ -620,16 +651,18 @@ function keyPressed() {
     maxAmmo = 4;
     gameOver = false;
     venceu = false;
-    invulneravelAte = millis() + 1000
     lives = 3;
   }
 
-  //voltar ao menu
-  if (keyCode === 77) {
-    if(tela == "menu"){
+  //Pausar
+  if (keyCode === 80 || keyCode == 77) {
+    if(tela == "pausa"){
       tela = "jogo";
+      jogoPausado = false;
+      ultimoFrame = millis();
     } else{
-      tela = "menu";
+      tela = "pausa";
+      jogoPausado = true;
     }
   }
 
@@ -726,7 +759,7 @@ function badGuyShot(enemy) {
   }
 
   // Define o próximo tiro desse inimigo
-  enemy.nextShot = millis() + random(6000, 10000) * enemy.intervaloTiro;
+  enemy.nextShot = tempoJogo + random(6000, 10000) * enemy.intervaloTiro;
 }
 
 
@@ -795,10 +828,21 @@ function collision() {
 
           score += calcularPontos(enemies[j]);
           if (enemies[j] instanceof FishBone) { 
-            enemies[j].incapacitado()
+          fishBonesHit.rate(random(0.5, 1.0));
+          fishBonesHit.play();
+          enemies[j].incapacitado();
+        }
+        else {
+          // Verifica se é uma Lemeca nos estágios 1, 11, 12 ou 13
+          let ehLemecaSemSom = (enemies[j] instanceof Lemeca) && ["1", "11", "12", "13"].includes(enemies[j].estagio);
+
+          // Só toca o som se NÃO (!) for esse caso
+          if (!ehLemecaSemSom) {
+            eliminacao.rate(random(0.5, 1.0));
+            eliminacao.play();
           }
-          else {
-            enemies.splice(j, 1);
+
+          enemies.splice(j, 1);
           }
         }
 
@@ -889,7 +933,7 @@ function drawEnemies() {
 
 function updateEnemyShooting() {
   for (let i = 0; i < enemies.length; i++) {
-    if (millis() >= enemies[i].nextShot) {
+    if (tempoJogo >= enemies[i].nextShot) {
       badGuyShot(enemies[i]);
     }
   }
@@ -1033,10 +1077,6 @@ function dividirLemeca(lemeca) {
 
   if (!filhos) return;
 
-  // Distância horizontal aleatória
-  //let distancia = random(40, 100);
-
-  // Posições dos descendentes
   let posicoesX;
   let posicoesY;
 
@@ -1065,15 +1105,17 @@ function dividirLemeca(lemeca) {
 
   // Cria os descendentes
   for (let i = 0; i < filhos.length; i++) {
-  enemies.push(
-  new Lemeca(
-    posicoesX[i],
-    posicoesY[i],
-    filhos[i],
-    lemeca.direcao
-    )
-    );
+    enemies.push(
+    new Lemeca(
+      posicoesX[i],
+      posicoesY[i],
+      filhos[i],
+      lemeca.direcao
+      )
+      );
   }
+  lemecaSplit.play();
+  lemecaSplit.rate(random(0.6, 1.0));
 }
 
 function calcularPontos(inimigo) {
