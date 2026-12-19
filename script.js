@@ -48,6 +48,8 @@ var fishBonesHit
 var fishBonesRespawn
 var eliminacao
 
+var fonte2
+
 var player;
 var enemies = [];
 
@@ -79,7 +81,7 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var level = 6;
+var level = 7;
 var x = 0
 
 /*
@@ -148,6 +150,7 @@ async function setup() {
   golpeado.volume(0.02);
 
   fonte = await loadFont("assets/Daydream.otf");
+  fonte2 = await loadFont("assets/Pixel Emulator.otf")
 
   jogoCarregado = true;
 }
@@ -350,7 +353,7 @@ function criarLevel(){
     for (let i = 0; i < 6; i++) {
       y = 40 + random(0, 20);
       enemies.push(new muzzle(x, y));
-      x += random(75, 130);
+      x += random(75, 110);
     }
     x= random(10, 30);
     for (let i = 0; i < 6; i++) {
@@ -405,6 +408,38 @@ function criarLevel(){
       y = -30 + random(0, 20);
       enemies.push(new Tracker(x, y));
       x += random(75, 130);
+    }
+  }
+  else if(level==7){
+    x = random(1, 519);
+    y = 60 + random(0, 20);
+    enemies.push(new Mother(x, y));
+    x = random(1, 519);
+    y = 60 + random(0, 20);
+    enemies.push(new Mother(x, y, 1));
+    x = random(10, 40);
+    for (let i = 0; i < 4; i++) {
+      y = 350 + random(0, 20);
+      enemies.push(new Bigy(x, y));
+      x += random(150, 250);
+    }
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 280 + random(0, 20);
+      enemies.push(new FishBone(x, y));
+      x += random(75, 125);
+    }
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 160 + random(0, 20);
+      enemies.push(new muzzle(x, y, 1));
+      x += random(75, 110);
+    }
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 220 + random(0, 20);
+      enemies.push(new Poison(x, y, 1));
+      x += random(75, 125);
     }
   }
 }
@@ -464,10 +499,15 @@ function draw() {
 
     text('GAME OVER', width / 2, height / 2);
 
-    textSize(13);
+    textSize(20);
     fill('white');
-    text('Aperte "R" para recomecar', width / 2, height / 2 + 50);
-
+    textFont(fonte2)
+    if(mobile){
+      text('Aperte na tela para recomeçar', width / 2, height / 2 + 50)
+    }
+    else{
+      text('Aperte "R" para recomeçar', width / 2, height / 2 + 50);
+    }
     return;
   }
 
@@ -480,14 +520,18 @@ function draw() {
     fill('#0094f0');
     textSize(25);
     textAlign(CENTER, CENTER);
-
     text('Voce venceu', width / 2, height / 2);
-
-    textSize(13);
+    textFont(fonte2)
+    textSize(20);
     fill('white');
-    text('Pontuacao: ' + score, width / 2, height / 2 + 50);
-    text('Aperte "R" para recomecar', width / 2, height / 2 + 290);
-    text('Aperte "Z" para ir ao proximo level', width / 2, height / 2 + 320);
+    text('Pontuação: ' + score, width / 2, height / 2 + 50);
+    if(mobile){
+      text('Aperte na tela para ir ao\npróximo level', width / 2, height / 2 + 290)
+    }
+    else{
+      text('Aperte "R" para recomeçar', width / 2, height / 2 + 290);
+      text('Aperte "Z" para ir ao próximo level', width / 2, height / 2 + 320);
+    }
     return;
   }
   
@@ -506,9 +550,10 @@ function draw() {
 
     text('Moon-Cat Invaders', width / 2, height / 2);
 
-    textSize(13);
+    textSize(20);
     fill('white');
-    text('Aperte espaco para jogar', width / 2, height / 2 + 300);
+    textFont(fonte2)
+    text('Aperte espaço para jogar', width / 2, height / 2 + 300);
     return;
   }
   
@@ -544,18 +589,12 @@ function draw() {
     limparFishBones();
 
     fill('white');
-    textSize(15);
+    textSize(20);
     textAlign(RIGHT);
-    text((tempoJogo/1000).toFixed(0) + ' ◷', 580, 32);
-    /*
-    text(enemies.length, 580, 100);
-    text(orbs.length, 580, 120);
-    text(melhoria.length, 580, 140);
-    text(badguysBullets.length, 580, 160);
-    text(shot.length, 580, 180);
-    */
+    textFont(fonte2)
+    text((tempoJogo/1000).toFixed(0) + ' ◷', 580, 35);
     text(score + ' ✦︎', 580, 62);
-    text('level: '+level, 580, 92);
+    text('level: '+level, 580, 89);
     textAlign(LEFT);
     textSize(30);
     text('❤︎'.repeat(lives) + '⛊'.repeat(shields), 20, 42);
@@ -563,8 +602,8 @@ function draw() {
     if (ammunitionCount > 0) {
       text('⁍'.repeat(ammunitionCount), 20, 72);
     } else {
-      textSize(12);
-      text('Recarregando...', 20, 68);
+      textSize(20);
+      text('Recarregando...', 20, 75);
     }
     if(enemies.length === 0 && !venceu && !gameOver){
       venceu = true;
@@ -585,7 +624,7 @@ function mousePressed() {
   if(mobile){
     if(venceu && mouseY<500){
       level++;
-      if (level > 5) {
+      if (level > 7) {
         level = 1;
       }
       criarLevel();
@@ -615,7 +654,7 @@ function keyPressed() {
     tempo = int((millis() - tempoInicio) / 1000);
     tela = "jogo";
   }
-  else if (keyCode === 32 && !venceu && !gameOver) {
+  else if (keyCode === 32 && !venceu && !gameOver && tela!="pausa") {
     if (ammunitionCount > 0) {
       somTiro.rate(random(0.9, 1.2));
       somTiro.play();
@@ -670,7 +709,7 @@ function keyPressed() {
   //próximo level (z)
   if (venceu && keyCode === 90) {
     level++;
-    if (level > 6) {
+    if (level > 7) {
       level = 1;
     }
     criarLevel();
@@ -682,7 +721,7 @@ function keyPressed() {
     venceu = false;
     gameOver = false;
     level++;
-    if (level > 6) {
+    if (level > 7) {
       level = 1;
     }
     criarLevel();
@@ -812,14 +851,14 @@ function collision() {
           }
 
           // Chance de dropar orbe
-          if (random() < 0.07) {
+          if (random() < 0.05) {
             orbs.push(new Orb(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2,
               powerUp
             ));
           }
-          else if (random() < 0.07) {
+          else if (random() < 0.05) {
             melhoria.push(new Melhoria(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2,

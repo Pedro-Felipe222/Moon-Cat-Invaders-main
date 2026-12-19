@@ -67,7 +67,7 @@ class Bigy extends Inimigo {
 
 class Smol extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 10, 10, 1, random(0.9,1.1), 1.5, imgSmol, 4, direcao);
+    super(x, y, 'purple', 15, 15, 1, random(0.9,1.1), 1.5, imgSmol, 2.7, direcao);
   }
 }
 
@@ -197,8 +197,8 @@ class Lemeca extends Inimigo {
       },
 
       "111": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
@@ -206,8 +206,8 @@ class Lemeca extends Inimigo {
       },
 
       "112": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
@@ -215,32 +215,32 @@ class Lemeca extends Inimigo {
       },
 
       "121": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca121
       },
       "122": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca122
       },
       "131": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
         imagem: imgLemeca131
       },
       "132": {
-        w: 10,
-        h: 10,
+        w: 15,
+        h: 15,
         vida: 1,
         velocidade: random(2.9,3.1),
         intervaloTiro: 1,
@@ -251,7 +251,7 @@ class Lemeca extends Inimigo {
     let dados = config[estagio];
     let escala = 1.5;
     if (["111", "112", "121", "122", "131", "132"].includes(estagio)) {
-      escala = 4;
+      escala = 2.7;
     }
 
     super(
@@ -266,12 +266,9 @@ class Lemeca extends Inimigo {
 }
 
 class Mother extends Inimigo {
-  constructor(x, y) {
-    super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5);
-
-    this.direcao = -1;
-
-    this.proximoSmol = tempoJogo + random(7000, 9000);
+  constructor(x, y, direcao = -1) {
+    super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5, direcao);
+    this.proximoSmol = tempoJogo + random(17000, 19000);
   }
 
   automove() {
@@ -289,7 +286,7 @@ class Mother extends Inimigo {
         this.xNave + this.w / 2,
         this.yNave + this.h + 30
       ));
-      this.proximoSmol = tempoJogo + random(7000, 9000);
+      this.proximoSmol = tempoJogo + random(17000, 19000);
       spawn.play();
       spawn.speed(random(0.6, 1));
       spawn.elt.preservesPitch = false;
@@ -407,9 +404,9 @@ class FishBone extends Inimigo {
 
   incapacitado() {
     if (this.vida < 1 && this.recuperacao === 0) {
-      this.recuperacao = tempoJogo;
+      this.recuperacao = tempoJogo + random(29000,33000);
     }
-    if (this.recuperacao !== 0 && tempoJogo - this.recuperacao >= 30000) {
+    if (this.recuperacao !== 0 && this.recuperacao - tempoJogo <0) {
       fishBonesRespawn.play()
       fishBonesRespawn.rate(random(0.8, 1.2))
       this.vida = 1;
