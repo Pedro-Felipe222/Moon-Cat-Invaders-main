@@ -63,11 +63,9 @@ class Inimigo extends Nave {
   incapacitado() {}
 }
 
-
-
 class Bigy extends Inimigo {
-  constructor(x, y) {
-    super(x, y, 'pink', 80, 80, 4, 1, 1, imgBigy, 1.5, 1);
+  constructor(x, y, direcao = 1) {
+    super(x, y, 'pink', 80, 80, 4, 1, 0.9, imgBigy, 1.5, direcao);
   }
 }
 
@@ -274,7 +272,7 @@ class Lemeca extends Inimigo {
 class Mother extends Inimigo {
   constructor(x, y, direcao = -1) {
     super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5, direcao);
-    this.proximoSmol = tempoJogo + random(17000, 19000);
+    this.proximoSmol = tempoJogo + random(15000, 19000);
   }
 
   automove() {
@@ -292,7 +290,7 @@ class Mother extends Inimigo {
         this.xNave + this.w / 2,
         this.yNave + this.h + 30
       ));
-      this.proximoSmol = tempoJogo + random(17000, 19000);
+      this.proximoSmol = tempoJogo + random(15000, 19000);
       spawn.play();
       spawn.speed(random(0.6, 1));
       spawn.elt.preservesPitch = false;
@@ -429,9 +427,9 @@ class FishBone extends Inimigo {
 
 class Prilili extends Inimigo {
   constructor(x, y, direcao = -1, yInicial) {
-    super(x, y, 'purple', 15, 15, 1, 1, 99999, imgSmol, 2.7, direcao, yInicial);
+    super(x, y, 'purple', 15, 15, 1, 1, 99999, imgPrilili, 2.7, direcao, yInicial);
     this.raioCura = 100;
-    this.intervaloCura = random(17000,23000);
+    this.intervaloCura = random(24000,30000);
     this.proximaCura = tempoJogo + this.intervaloCura;
 
     this.pulsoAtivo = false;
@@ -509,5 +507,17 @@ class Prilili extends Inimigo {
     if (this.direcao == -1 && this.xNave < -this.w - 10) {
       this.xNave = limit;
     }
+  }
+}
+
+class Escudeiro extends Inimigo {
+  constructor(x, y, direcao = 1) {
+    super(x, y, 'pink', 40, 40, 3, 1.5, 0.9, imgBigy, 1.5, direcao);
+  }
+}
+
+class Escudo extends Inimigo {
+  constructor(x, y) {
+    super(x, y, 'pink', 80, 600, 9999, 999999, 0, imgBigy, 1.5);
   }
 }

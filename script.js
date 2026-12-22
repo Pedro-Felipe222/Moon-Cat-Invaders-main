@@ -34,6 +34,7 @@ var imgMotherSmol
 var imgFishBones
 var imgFishBones2
 var imgMother
+var imgPrilili
 
 var somTiro;
 var somTiroInimigo;
@@ -132,6 +133,7 @@ async function setup() {
   imgFishBones = await loadImage("assets/fishbones.png");
   imgFishBones2 = await loadImage("assets/fishbones2.png");
   imgMother = await loadImage("assets/mother.png")
+  imgPrilili = await loadImage("assets/prilili.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -173,6 +175,7 @@ function criarLevel(){
   shields = 0;
   score = 0;
   tempoUltimoTiro = 0;
+  invulneravelAte = 0;
 
   if(level==1){
     // TRACKERS
@@ -445,16 +448,20 @@ function criarLevel(){
       x += random(75, 125);
     }
   }
+
   else if(level==8){
     x = random(0, 600);
     y = 350 + random(0, 20);
     enemies.push(new Lemeca(x, y, '1', -1));
 
     x = random(10, 40);
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 4; i++) {
       y = 240 + random(0, 50);
       enemies.push(new Bigy(x, y));
-      x += random(70, 95);
+      x += random(60, 80);
+      y = 240 + random(0, 50);
+      enemies.push(new Bigy(x, y,-1));
+      x += random(60, 80);
     }
 
     x=random(10, 30);
@@ -466,7 +473,7 @@ function criarLevel(){
     x = random(10, 70);
     for (let i = 0; i < 6; i++) {
       y = 200 + random(0, 20);
-      enemies.push(new Prilili(x, y, 1));
+      enemies.push(new Prilili(x, y, -1));
       x += random(75, 130);
     }
     x= random(10, 30);
@@ -501,7 +508,7 @@ function draw() {
     }
   }
   if (mobile && !venceu && !gameOver && ammunitionCount > 0 &&
-    millis() - tempoUltimoTiro >= 150) {
+    tempoJogo - tempoUltimoTiro >= 150) {
     somTiro.rate(random(0.9, 1.2));
     somTiro.play();
     let b = new Bullet(
@@ -516,9 +523,9 @@ function draw() {
     );
     shot.push(b);
     ammunitionCount--;
-    tempoUltimoTiro = millis();
+    tempoUltimoTiro = tempoJogo;
     if (ammunitionCount === 0) {
-      lastShot = millis();
+      lastShot = tempoJogo;
     }
   }
   textFont(fonte)
@@ -549,6 +556,7 @@ function draw() {
   if (venceu) {
     ammunitionCount
     golpeado.stop();
+    eliminacao.stop();
     fill(0, 0, 0, 150);
     rect(0, 0, width, height);
     fill('#0094f0');
@@ -593,7 +601,7 @@ function draw() {
   
   if(tela=="jogo"){
     // Jogador
-    if (millis() >= invulneravelAte || frameCount % 10 < 7) {
+    if (tempoJogo >= invulneravelAte || frameCount % 10 < 7) {
       player.show();
     }
 
@@ -674,7 +682,7 @@ function mousePressed() {
       maxAmmo = 4;
       gameOver = false;
       venceu = false;
-      invulneravelAte = millis() + 1000
+      invulneravelAte = tempoJogo + 1000
       lives = 3;
     }
   }
@@ -708,7 +716,7 @@ function keyPressed() {
       ammunitionCount--;
 
       if (ammunitionCount === 0) {
-        lastShot = millis();
+        lastShot = tempoJogo;
       }
     }
   }
@@ -755,7 +763,7 @@ function keyPressed() {
     venceu = false;
     gameOver = false;
     level++;
-    if (level > 7) {
+    if (level > levelTeste) {
       level = 1;
     }
     criarLevel();
@@ -793,7 +801,7 @@ function removeBullets() {
 
 function reloadWeapon() {
   if (ammunitionCount === 0) {
-    if (millis() - lastShot >= reloadTime) {
+    if (tempoJogo - lastShot >= reloadTime) {
       ammunitionCount = maxAmmo;
     }
   }
@@ -884,14 +892,14 @@ function collision() {
           }
 
           // Chance de dropar orbe
-          if (random() < 0.05) {
+          if (random() < 0.04) {
             orbs.push(new Orb(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2,
               powerUp
             ));
           }
-          else if (random() < 0.05) {
+          else if (random() < 0.04) {
             melhoria.push(new Melhoria(
               enemies[j].xNave + enemies[j].w / 2,
               enemies[j].yNave + enemies[j].h / 2,
@@ -944,7 +952,7 @@ function playerCollision() {
     );
 
     if (hit) {
-      if (millis() >= invulneravelAte) {
+      if (tempoJogo >= invulneravelAte) {
         if(shields > 0){
           block.play();
           block.elt.preservesPitch = false;
@@ -969,9 +977,9 @@ function playerCollision() {
           score -= 400*bullet.dano;
         }
         damageEffect = true;
-        damageEffectStart = millis();
+        damageEffectStart = tempoJogo;
 
-        invulneravelAte = millis() + 1000;
+        invulneravelAte = tempoJogo + 1000;
       }
 
       badguysBullets.splice(i, 1);
@@ -990,7 +998,7 @@ function drawDamageEffect() {
     fill(255, 0, 0, 80);
     rect(0, 0, width, height);
 
-    if (millis() - damageEffectStart >= 250) {
+    if (tempoJogo - damageEffectStart >= 250) {
       damageEffect = false;
     }
   }
@@ -1036,7 +1044,7 @@ function trackerCollision() {
       )) {
 
         // Só recebe dano se não estiver invulnerável
-        if (millis() >= invulneravelAte) {
+        if (tempoJogo >= invulneravelAte) {
           if(shields > 0){
             block.play();
             block.elt.preservesPitch = false;
@@ -1051,8 +1059,8 @@ function trackerCollision() {
             score -= 400;
           }
           damageEffect = true;
-          damageEffectStart = millis();
-          invulneravelAte = millis() + 1000;
+          damageEffectStart = tempoJogo;
+          invulneravelAte = tempoJogo + 1000;
           enemies.splice(i, 1);
           if (lives <= 0){
             gameOver = true;
