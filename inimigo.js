@@ -5,7 +5,7 @@ class Inimigo extends Nave {
   #direcao;
   #nextShot;
 
-  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1) {
+  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1, yInicial=y) {
     super(x, y, cor, imagem);
 
     this.w = l;
@@ -20,6 +20,7 @@ class Inimigo extends Nave {
     this.#direcao = direcao;
 
     this.#nextShot = tempoJogo + random(1000, 7000) * intervaloTiro;
+    this.yInicial = yInicial;
   }
 
   get vida() { return this.#vida; }
@@ -55,13 +56,18 @@ class Inimigo extends Nave {
       this.xNave = limit;
     }
   }
+  pulsoCurativo(enemies) {}
+
+  showPulso() {}
+
+  incapacitado() {}
 }
 
 
 
 class Bigy extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'pink', 80, 80, 4, random(0.9,1.1), 1, imgBigy, 1.5, 1);
+    super(x, y, 'pink', 80, 80, 4, 1, 1, imgBigy, 1.5, 1);
   }
 }
 
@@ -404,13 +410,104 @@ class FishBone extends Inimigo {
 
   incapacitado() {
     if (this.vida < 1 && this.recuperacao === 0) {
-      this.recuperacao = tempoJogo + random(29000,33000);
+      this.recuperacao = tempoJogo + random(29000, 33000);
     }
-    if (this.recuperacao !== 0 && this.recuperacao - tempoJogo <0) {
-      fishBonesRespawn.play()
-      fishBonesRespawn.rate(random(0.8, 1.2))
+    if (this.recuperacao !== 0 && this.vida > 0) {
+      fishBonesRespawn.play();
+      fishBonesRespawn.rate(random(0.8, 1.2));
+      this.recuperacao = 0;
+      return;
+    }
+    if (this.recuperacao !== 0 && tempoJogo >= this.recuperacao) {
+      fishBonesRespawn.play();
+      fishBonesRespawn.rate(random(0.8, 1.2));
       this.vida = 1;
-      this.recuperacao = 0; // para a contagem
+      this.recuperacao = 0;
+    }
+  }
+}
+
+class Prilili extends Inimigo {
+  constructor(x, y, direcao = -1, yInicial) {
+    super(x, y, 'purple', 15, 15, 1, 1, 99999, imgSmol, 2.7, direcao, yInicial);
+    this.raioCura = 100;
+    this.intervaloCura = random(17000,23000);
+    this.proximaCura = tempoJogo + this.intervaloCura;
+
+    this.pulsoAtivo = false;
+    this.tempoPulso = 500;
+    this.inicioPulso = 0;
+  }
+  pulsoCurativo(enemies) {
+    if (tempoJogo >= this.proximaCura) {
+      prililiCura.play()
+      prililiCura.rate(random(0.7, 1.0))
+
+      for (let i = 0; i < enemies.length; i++) {
+        let enemy = enemies[i];
+
+        if (enemy === this) continue;
+
+        let distancia = dist(
+          this.xNave + this.w / 2,
+          this.yNave + this.h / 2,
+          enemy.xNave + enemy.w / 2,
+          enemy.yNave + enemy.h / 2
+        );
+        if (distancia <= this.raioCura) {
+          enemy.vida += 1;
+        }
+      }
+
+      this.pulsoAtivo = true;
+      this.inicioPulso = tempoJogo;
+
+      this.proximaCura = tempoJogo + this.intervaloCura;
+    }
+  }
+  showPulso() {
+    if (this.pulsoAtivo) {
+
+      let tempo = tempoJogo - this.inicioPulso;
+
+      let progresso = tempo / this.tempoPulso;
+
+      if (progresso >= 1) {
+        this.pulsoAtivo = false;
+        return;
+      }
+
+      let tamanho = this.raioCura * 1.1 * progresso;
+      let transparencia = 255 * (1 - progresso);
+
+      push();
+
+      noFill();
+      stroke(50, 255, 100, transparencia);
+      strokeWeight(4);
+
+      circle(
+        this.xNave + this.w / 2,
+        this.yNave + this.h / 2,
+        tamanho
+      );
+
+      pop();
+    }
+  }
+  automove(speed, limit) {
+    this.xNave += speed * this.velocidade * this.direcao;
+
+    let amplitude = 20; 
+    let frequencia = 0.002;
+    this.yNave = this.yInicial + sin(tempoJogo * frequencia + this.xNave*0.005) * amplitude;
+
+    if (this.direcao == 1 && this.xNave > limit + 10) {
+      this.xNave = -this.w;
+    }
+
+    if (this.direcao == -1 && this.xNave < -this.w - 10) {
+      this.xNave = limit;
     }
   }
 }

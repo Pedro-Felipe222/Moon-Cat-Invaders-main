@@ -47,6 +47,7 @@ var lemecaSplit
 var fishBonesHit
 var fishBonesRespawn
 var eliminacao
+var prililiCura
 
 var fonte2
 
@@ -81,7 +82,8 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var level = 7;
+var levelTeste = 8
+var level = levelTeste;
 var x = 0
 
 /*
@@ -143,6 +145,7 @@ async function setup() {
   fishBonesHit = await loadSound('assets/fishbonehit.wav')
   fishBonesRespawn = await loadSound('assets/fishbonesrespawn.wav')
   eliminacao = await loadSound('assets/elimination.wav')
+  prililiCura = await loadSound('assets/prililicura.wav')
 
   derrota.volume(0.1);
   vitoria.volume(0.1);
@@ -442,6 +445,37 @@ function criarLevel(){
       x += random(75, 125);
     }
   }
+  else if(level==8){
+    x = random(0, 600);
+    y = 350 + random(0, 20);
+    enemies.push(new Lemeca(x, y, '1', -1));
+
+    x = random(10, 40);
+    for (let i = 0; i < 8; i++) {
+      y = 240 + random(0, 50);
+      enemies.push(new Bigy(x, y));
+      x += random(70, 95);
+    }
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 140 + random(0, 20);
+      enemies.push(new FishBone(x, y, 1));
+      x += random(75, 125);
+    }
+    x = random(10, 70);
+    for (let i = 0; i < 6; i++) {
+      y = 200 + random(0, 20);
+      enemies.push(new Prilili(x, y, 1));
+      x += random(75, 130);
+    }
+    x= random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = -30 + random(0, 20);
+      enemies.push(new Tracker(x, y));
+      x += random(75, 130);
+    }
+  }
 }
 
 function draw() {
@@ -624,7 +658,7 @@ function mousePressed() {
   if(mobile){
     if(venceu && mouseY<500){
       level++;
-      if (level > 7) {
+      if (level>levelTeste) {
         level = 1;
       }
       criarLevel();
@@ -709,7 +743,7 @@ function keyPressed() {
   //próximo level (z)
   if (venceu && keyCode === 90) {
     level++;
-    if (level > 7) {
+    if (level > levelTeste) {
       level = 1;
     }
     criarLevel();
@@ -845,7 +879,6 @@ function collision() {
 
         if (enemies[j].vida <1) {
 
-          // Verifica se é um Lemeca
           if (enemies[j] instanceof Lemeca) {
             dividirLemeca(enemies[j]);
           }
@@ -967,7 +1000,9 @@ function drawEnemies() {
   for (let i = 0; i < enemies.length; i++) {
     enemies[i].show();
     enemies[i].automove(1, width);
-    enemies[i].incapacitado?.();
+    enemies[i].incapacitado();
+    enemies[i].pulsoCurativo(enemies);
+    enemies[i].showPulso();
   }
 }
 
@@ -1159,8 +1194,6 @@ function dividirLemeca(lemeca) {
 }
 
 function calcularPontos(inimigo) {
-
-  // Bigy
   if (inimigo instanceof Bigy) {
     return 150;
   }
@@ -1169,20 +1202,13 @@ function calcularPontos(inimigo) {
     return 400;
   }
 
-  // Lemecas
   if (inimigo instanceof Lemeca) {
-
-    // Estágio inicial
     if (inimigo.estagio === "1") {
       return 150;
     }
-
-    // Estágios intermediários
     if (["11", "12", "13"].includes(inimigo.estagio)) {
       return 70;
     }
-
-    // Estágios finais
     if (["111", "112", "121", "122", "131", "132"].includes(inimigo.estagio)) {
       return 40;
     }
@@ -1191,8 +1217,6 @@ function calcularPontos(inimigo) {
   else if(inimigo instanceof FishBone){
     return 0;
   }
-
-  // Pontuação padrão dos demais inimigos
   return 100;
 }
 
