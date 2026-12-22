@@ -60,3 +60,29 @@ class Bullet {
     this.#y += this.#dy * speed;
   }
 }
+
+class BulletAqua extends Bullet {
+  #velocidadeMinima;
+  #desaceleracao;
+  #limiteY;
+
+  constructor(x, y, dx, dy, cor, imagem = null, w = 16, h = 16, dano = 1) {
+    super(x, y, dx, dy, cor, imagem, w, h, dano);
+
+    this.#velocidadeMinima = 0.2;
+    this.#desaceleracao = 0.019;
+    this.#limiteY = 400;
+  }
+
+  automove(speed) {
+
+    if (this.y >= this.#limiteY) {
+      this.dy = max(
+        this.#velocidadeMinima,
+        this.dy - this.#desaceleracao
+      );
+    }
+
+    super.automove(speed);
+  }
+}

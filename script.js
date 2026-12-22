@@ -83,8 +83,8 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var levelTeste = 8
-var level = levelTeste;
+var levelTeste = 9
+var level = 8;
 var x = 0
 
 /*
@@ -385,13 +385,13 @@ function criarLevel(){
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 340 + random(0, 20);
-      enemies.push(new FishBone(x, y, 1));
+      enemies.push(new FishBones(x, y, 1));
       x += random(75, 125);
     }
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 280 + random(0, 20);
-      enemies.push(new FishBone(x, y));
+      enemies.push(new FishBones(x, y));
       x += random(75, 125);
     }
     x=random(0, 519);
@@ -400,13 +400,13 @@ function criarLevel(){
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 160 + random(0, 20);
-      enemies.push(new FishBone(x, y));
+      enemies.push(new FishBones(x, y));
       x += random(75, 125);
     }
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 220 + random(0, 20);
-      enemies.push(new FishBone(x, y, 1));
+      enemies.push(new FishBones(x, y, 1));
       x += random(75, 125);
     }
     x= random(10, 30);
@@ -432,7 +432,7 @@ function criarLevel(){
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 280 + random(0, 20);
-      enemies.push(new FishBone(x, y));
+      enemies.push(new FishBones(x, y));
       x += random(75, 125);
     }
     x=random(10, 30);
@@ -467,7 +467,7 @@ function criarLevel(){
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
       y = 140 + random(0, 20);
-      enemies.push(new FishBone(x, y, 1));
+      enemies.push(new FishBones(x, y, 1));
       x += random(75, 125);
     }
     x = random(10, 70);
@@ -481,6 +481,46 @@ function criarLevel(){
       y = -30 + random(0, 20);
       enemies.push(new Tracker(x, y));
       x += random(75, 130);
+    }
+  }
+
+  else if(level==9){
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y =110 + random(0, 30);
+      enemies.push(new Aqua(x, y, 1));
+      x += random(75, 125);
+    }
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y =170 + random(0, 30);
+      enemies.push(new Tresda(x, y, -1));
+      x += random(75, 125);
+    }
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y =40 + random(0, 30);
+      enemies.push(new Speed(x, y, -1));
+      x += random(75, 125);
+    }
+
+    x = random(10, 70);
+    for (let i = 0; i < 6; i++) {
+      y = 250 + random(0, 20);
+      enemies.push(new Prilili(x, y, -1));
+      x += random(75, 130);
+      y = 250 + random(0, 20);
+      enemies.push(new Prilili(x, y, 1));
+    }
+
+    enemies.push(new Escudo(0, 300))
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y =320 + random(0, 30);
+      enemies.push(new Escudeiro(x, y, 1));
+      x += random(75, 125);
     }
   }
 }
@@ -629,6 +669,7 @@ function draw() {
     drawDamageEffect();
     removeBadGuysBullets();
     limparFishBones();
+    limparEscudo();
 
     fill('white');
     textSize(20);
@@ -811,19 +852,13 @@ function reloadWeapon() {
 
 
 function badGuyShot(enemy) {
-  if (enemy instanceof muzzle) {
+  if (enemy instanceof Poison || enemy instanceof FishBones ||
+    enemy instanceof muzzle || enemy instanceof Aqua || enemy instanceof Speed) {
     let tiro = enemy.criarTiro();
 
     if (tiro) {
       badguysBullets.push(tiro);
     }
-  } else if (enemy instanceof Poison || enemy instanceof FishBone) {
-    let tiro = enemy.criarTiro();
-
-    if (tiro) {
-      badguysBullets.push(tiro);
-    }
-  
   }else {
     // Disparo normal dos outros inimigos
     somTiroInimigo.play()
@@ -908,7 +943,7 @@ function collision() {
           }
 
           score += calcularPontos(enemies[j]);
-          if (enemies[j] instanceof FishBone) { 
+          if (enemies[j] instanceof FishBones) { 
           fishBonesHit.rate(random(0.5, 1.0));
           fishBonesHit.play();
           enemies[j].incapacitado();
@@ -1222,7 +1257,7 @@ function calcularPontos(inimigo) {
     }
   }
 
-  else if(inimigo instanceof FishBone){
+  else if(inimigo instanceof FishBones){
     return 0;
   }
   return 100;
@@ -1243,14 +1278,24 @@ function windowResized() {
 }
 
 function limparFishBones() {
-  // Se existir qualquer inimigo que NÃO seja FishBone, ainda não acabou
-  let sobrouOutroInimigo = enemies.some(e => !(e instanceof FishBone));
+  let sobrouOutroInimigo = enemies.some(e => !(e instanceof FishBones));
   if (sobrouOutroInimigo) {
     return;
   }
-  // Aqui só restam FishBones: remove cada um e dá +100 pontos
   for (let i = enemies.length - 1; i >= 0; i--) {
     score += 100;
     enemies.splice(i, 1);
+  }
+}
+
+function limparEscudo() {
+  let sobrouEscudeiro = enemies.some(e => e instanceof Escudeiro);
+  if (sobrouEscudeiro) {
+    return;
+  }
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i] instanceof Escudo) {
+      enemies.splice(i, 1);
+    }
   }
 }
