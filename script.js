@@ -49,6 +49,8 @@ var fishBonesHit
 var fishBonesRespawn
 var eliminacao
 var prililiCura
+var shieldDisabled
+var escudeiroBlock
 
 var fonte2
 
@@ -84,7 +86,7 @@ var invulneravelAte = 0;
 var tela = "menu";
 let jogoCarregado = false;
 var levelTeste = 9
-var level = 8;
+var level = levelTeste;
 var x = 0
 
 /*
@@ -148,6 +150,8 @@ async function setup() {
   fishBonesRespawn = await loadSound('assets/fishbonesrespawn.wav')
   eliminacao = await loadSound('assets/elimination.wav')
   prililiCura = await loadSound('assets/prililicura.wav')
+  shieldDisabled = await loadSound('assets/shielddisabled.wav')
+  escudeiroBlock = await loadSound('assets/escudeiroblock.wav')
 
   derrota.volume(0.1);
   vitoria.volume(0.1);
@@ -176,6 +180,8 @@ function criarLevel(){
   score = 0;
   tempoUltimoTiro = 0;
   invulneravelAte = 0;
+  damageEffectStart = 0;
+  damageeffect = false;
 
   if(level==1){
     // TRACKERS
@@ -669,7 +675,6 @@ function draw() {
     drawDamageEffect();
     removeBadGuysBullets();
     limparFishBones();
-    limparEscudo();
 
     fill('white');
     textSize(20);
@@ -900,7 +905,6 @@ function removeBadGuysBullets() {
 function collision() {
   for (let i = shot.length - 1; i >= 0; i--) {
     for (let j = enemies.length - 1; j >= 0; j--) {
-      //ignora fishbone incapacitado
       if (enemies[j].vida < 1) {
         continue;
       }
@@ -920,12 +924,17 @@ function collision() {
 
         shot.splice(i, 1);
 
+        if (enemies[j] instanceof Escudo){
+          escudeiroBlock.play();
+          escudeiroBlock.rate(random(0.5,1))
+        }
+
         if (enemies[j].vida <1) {
 
           if (enemies[j] instanceof Lemeca) {
             dividirLemeca(enemies[j]);
           }
-
+ 
           // Chance de dropar orbe
           if (random() < 0.04) {
             orbs.push(new Orb(
@@ -944,23 +953,25 @@ function collision() {
 
           score += calcularPontos(enemies[j]);
           if (enemies[j] instanceof FishBones) { 
-          fishBonesHit.rate(random(0.5, 1.0));
-          fishBonesHit.play();
-          enemies[j].incapacitado();
+            fishBonesHit.rate(random(0.5, 1.0));
+            fishBonesHit.play();
+            enemies[j].incapacitado();
         }
         else {
-          // Verifica se é uma Lemeca nos estágios 1, 11, 12 ou 13
           let ehLemecaSemSom = (enemies[j] instanceof Lemeca) && ["1", "11", "12", "13"].includes(enemies[j].estagio);
-
-          // Só toca o som se NÃO (!) for esse caso
           if (!ehLemecaSemSom) {
             eliminacao.rate(random(0.6, 1.1));
             eliminacao.play();
           }
-
-          enemies.splice(j, 1);
+          if (enemies[j] instanceof Escudeiro){
+            enemies.splice(j, 1);
+            limparEscudo();
+            break
+          } else{
+            enemies.splice(j, 1);
           }
         }
+      }
 
         break;
       }
@@ -1033,7 +1044,7 @@ function drawDamageEffect() {
     fill(255, 0, 0, 80);
     rect(0, 0, width, height);
 
-    if (tempoJogo - damageEffectStart >= 250) {
+    if (tempoJogo - damageEffectStart >= 400) {
       damageEffect = false;
     }
   }
@@ -1298,4 +1309,6 @@ function limparEscudo() {
       enemies.splice(i, 1);
     }
   }
+  shieldDisabled.play()
+  shieldDisabled.rate(0.8,1)
 }

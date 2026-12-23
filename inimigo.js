@@ -443,7 +443,7 @@ class Prilili extends Inimigo {
   constructor(x, y, direcao = -1, yInicial) {
     super(x, y, 'purple', 15, 15, 1, 0.5, 99999, imgPrilili, 2.7, direcao, yInicial);
     this.raioCura = 90;
-    this.intervaloCura = random(39000,50000);
+    this.intervaloCura = random(37000,44000);
     this.proximaCura = tempoJogo + this.intervaloCura;
 
     this.pulsoAtivo = false;
