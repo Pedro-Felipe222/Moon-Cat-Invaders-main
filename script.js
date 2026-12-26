@@ -35,6 +35,7 @@ var imgFishBones
 var imgFishBones2
 var imgMother
 var imgPrilili
+var imgEscudeiro
 
 var somTiro;
 var somTiroInimigo;
@@ -136,6 +137,7 @@ async function setup() {
   imgFishBones2 = await loadImage("assets/fishbones2.png");
   imgMother = await loadImage("assets/mother.png")
   imgPrilili = await loadImage("assets/prilili.png")
+  imgEscudeiro = await loadImage("assets/escudeiro.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -674,7 +676,6 @@ function draw() {
     playerCollision();
     drawDamageEffect();
     removeBadGuysBullets();
-    limparFishBones();
 
     fill('white');
     textSize(20);
@@ -969,6 +970,7 @@ function collision() {
             break
           } else{
             enemies.splice(j, 1);
+            limparFishBones();
           }
         }
       }
