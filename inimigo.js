@@ -547,7 +547,7 @@ class Aqua extends Inimigo {
       0,
       1.5,
       'pink',
-      imgTiroFishBone,
+      imgTiroAqua,
       16,
       16,
       1

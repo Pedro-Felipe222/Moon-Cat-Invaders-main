@@ -3,6 +3,7 @@ let tempoUltimoTiro
 let tempoJogo = 0;
 let ultimoFrame = 0;
 let jogoPausado = false;
+let x2;
 
 var fundoTela;
 var imgBigy;
@@ -36,6 +37,7 @@ var imgFishBones2
 var imgMother
 var imgPrilili
 var imgEscudeiro
+var imgTiroAqua
 
 var somTiro;
 var somTiroInimigo;
@@ -138,6 +140,7 @@ async function setup() {
   imgMother = await loadImage("assets/mother.png")
   imgPrilili = await loadImage("assets/prilili.png")
   imgEscudeiro = await loadImage("assets/escudeiro.png")
+  imgTiroAqua = await loadImage("assets/tiroAqua.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -515,12 +518,14 @@ function criarLevel(){
     }
 
     x = random(10, 70);
+    x2 = random(10,70);
     for (let i = 0; i < 6; i++) {
       y = 250 + random(0, 20);
       enemies.push(new Prilili(x, y, -1));
       x += random(75, 130);
       y = 250 + random(0, 20);
-      enemies.push(new Prilili(x, y, 1));
+      enemies.push(new Prilili(x2, y, 1));
+      x2 += random(75,130)
     }
 
     enemies.push(new Escudo(0, 300))
