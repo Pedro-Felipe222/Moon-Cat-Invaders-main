@@ -38,6 +38,8 @@ var imgMother
 var imgPrilili
 var imgEscudeiro
 var imgTiroAqua
+var imgAqua
+var imgEscudoEscudeiro
 
 var somTiro;
 var somTiroInimigo;
@@ -88,9 +90,11 @@ var invulneravelAte = 0;
 
 var tela = "menu";
 let jogoCarregado = false;
-var levelTeste = 9
-var level = levelTeste;
-var x = 0
+var levelTeste = 10
+var level = 9;
+var x = 0;
+var congelado;
+var tempoCongelado;
 
 /*
 document.addEventListener("visibilitychange", () => {
@@ -141,6 +145,8 @@ async function setup() {
   imgPrilili = await loadImage("assets/prilili.png")
   imgEscudeiro = await loadImage("assets/escudeiro.png")
   imgTiroAqua = await loadImage("assets/tiroAqua.png")
+  imgAqua = await loadImage("assets/aqua.png")
+  imgEscudoEscudeiro = await loadImage("assets/escudoescudeiro.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -187,6 +193,8 @@ function criarLevel(){
   invulneravelAte = 0;
   damageEffectStart = 0;
   damageeffect = false;
+  congelado = 1;
+  tempoCongelado = 0;
 
   if(level==1){
     // TRACKERS
@@ -531,8 +539,48 @@ function criarLevel(){
     enemies.push(new Escudo(0, 300))
     x=random(10, 30);
     for (let i = 0; i < 6; i++) {
-      y =320 + random(0, 30);
+      y =380 + random(0, 30);
       enemies.push(new Escudeiro(x, y, 1));
+      x += random(75, 125);
+    }
+  } else if(level==10){
+    x = random(1, 519);
+    y = 40 + random(0, 20);
+    enemies.push(new Mother(x, y, 1));
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 120 + random(0, 30);
+      enemies.push(new Aqua(x, y, 1));
+      x += random(75, 125);
+    }
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 180 + random(0, 30);
+      enemies.push(new Poison(x, y, -1));
+      x += random(75, 125);
+    }
+
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y = 220 + random(0, 30);
+      enemies.push(new Aqua(x, y, 1));
+      x += random(75, 125);
+    }
+
+    x = random(10, 40);
+    for (let i = 0; i < 4; i++) {
+      y = 350 + random(0, 20);
+      enemies.push(new Nevasco(x, y));
+      x += random(120, 180);
+    }
+
+    enemies.push(new Escudo(0, 260))
+    x=random(10, 30);
+    for (let i = 0; i < 6; i++) {
+      y =320 + random(0, 30);
+      enemies.push(new Escudeiro(x, y, -1));
       x += random(75, 125);
     }
   }
@@ -549,7 +597,7 @@ function draw() {
   }
   if (mobile && !venceu && !gameOver && touches.length > 0) {
     let ultimoToque = touches[touches.length - 1];
-    let velocidade = 5;
+    let velocidade = 5*congelado;
     if (ultimoToque.x < player.xNave - velocidade) {
       player.xNave -= velocidade;
     } 
@@ -682,6 +730,8 @@ function draw() {
     drawDamageEffect();
     removeBadGuysBullets();
 
+    congelou();
+
     fill('white');
     textSize(20);
     textAlign(RIGHT);
@@ -709,6 +759,15 @@ function draw() {
 //mobile
 function mousePressed() {
   userStartAudio();
+  if (mouseY<100){
+    if(level<levelTeste){
+      level++;
+      criarLevel();
+    }else{
+      level=1;
+      criarLevel();
+    }
+  }
   if (tela=="menu" && mouseY<500){
     mobile = true;
     criarLevel()
@@ -821,13 +880,14 @@ function keyPressed() {
     criarLevel();
   }
 }
+//movimento
 function gameControls() {
   if ((keyIsDown(RIGHT_ARROW) || keyIsDown('d') || keyIsDown('D')) && player.xNave < 580) {
-    player.xNave += 3;
+    player.xNave += 3*congelado;
   }
 
   if ((keyIsDown(LEFT_ARROW) || keyIsDown('a') || keyIsDown('A')) && player.xNave > 0) {
-    player.xNave -= 3;
+    player.xNave -= 3*congelado;
   }
 }
 
@@ -1077,14 +1137,11 @@ function updateEnemyShooting() {
 
 function trackerCollision() {
   for (let i = enemies.length - 1; i >= 0; i--) {
-
-    // Verifica se o inimigo é um Tracker
     if (
       enemies[i] instanceof Tracker ||
-      enemies[i] instanceof MotherSmol
+      enemies[i] instanceof MotherSmol ||
+      enemies[i] instanceof Nevasco
     ) {
-
-      // Verifica colisão com o jogador
       if (collideRectRect(
         enemies[i].xNave,
         enemies[i].yNave,
@@ -1095,9 +1152,7 @@ function trackerCollision() {
         20,
         20
       )) {
-
-        // Só recebe dano se não estiver invulnerável
-        if (tempoJogo >= invulneravelAte) {
+        if (tempoJogo >= invulneravelAte && enemies[i].dano > 0) {
           if(shields > 0){
             block.play();
             block.elt.preservesPitch = false;
@@ -1111,6 +1166,7 @@ function trackerCollision() {
             lives--;
             score -= 400;
           }
+          score += calcularPontos(enemies[i]);
           damageEffect = true;
           damageEffectStart = tempoJogo;
           invulneravelAte = tempoJogo + 1000;
@@ -1119,7 +1175,11 @@ function trackerCollision() {
             gameOver = true;
             derrota.play();
           }
-        }        
+        } else if(enemies[i] instanceof Nevasco){
+          score += calcularPontos(enemies[i]);
+          tempoCongelado = tempoJogo + 5000;
+          enemies.splice(i, 1);
+        }
       }
     }
   }
@@ -1255,7 +1315,7 @@ function dividirLemeca(lemeca) {
 }
 
 function calcularPontos(inimigo) {
-  if (inimigo instanceof Bigy) {
+  if (inimigo instanceof Bigy || Nevasco) {
     return 150;
   }
 
@@ -1318,4 +1378,13 @@ function limparEscudo() {
   }
   shieldDisabled.play()
   shieldDisabled.rate(0.8,1)
+}
+
+function congelou(){
+  if (tempoCongelado >= tempoJogo){
+    congelado = 0.35
+  }
+  else{
+    congelado = 1
+  }
 }

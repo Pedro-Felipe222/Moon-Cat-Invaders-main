@@ -21,6 +21,7 @@ class Inimigo extends Nave {
 
     this.#nextShot = tempoJogo + random(1000, 7000) * intervaloTiro;
     this.yInicial = yInicial;
+    this.dano = 1;
   }
 
   get vida() { return this.#vida; }
@@ -111,30 +112,24 @@ class Speed extends Inimigo {
 class Tracker extends Inimigo {
   constructor(x, y) {
     super(x, y, "#f97901", 40, 40, 2, random(0.2,0.3), 999999, imgTracker, 1.5);
+    this.dano=1;
   }
 
   automove() {
-    // Centro do Tracker
     let centroX = this.xNave + this.w / 2;
     let centroY = this.yNave + this.h / 2;
-
-    // Centro do jogador
     let jogadorX = player.xNave + 10;
     let jogadorY = player.yNave + 10;
-
-    // Direção até o jogador
     let dx = jogadorX - centroX;
     let dy = jogadorY - centroY;
-
     let distancia = sqrt(dx * dx + dy * dy);
-
-    // Move lentamente na direção do jogador
     if (distancia > 0) {
       this.xNave += (dx / distancia) * this.velocidade;
       this.yNave += (dy / distancia) * this.velocidade;
     }
   }
 }
+
 class muzzle extends Inimigo {
   constructor(x, y) {
     super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgMuzzle, 1.5, 1);
@@ -532,13 +527,13 @@ class Escudeiro extends Inimigo {
 
 class Escudo extends Inimigo {
   constructor(x, y) {
-    super(x, y, 'pink', 600, 40, 9999, 0, 999999, imgBigy, 1);
+    super(x, y, 'pink', 600, 80, 9999, 0, 999999, imgEscudoEscudeiro, 1);
   }
 }
 
 class Aqua extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, 'pink', 40, 40, 2, random(0.9,1.1), 1.5, imgMuzzle, 1.5, direcao);
+    super(x, y, 'pink', 40, 40, 2, random(0.9,1.1), 1.5, imgAqua, 1.5, direcao);
   }
   criarTiro() {
     return new BulletAqua(
@@ -552,5 +547,26 @@ class Aqua extends Inimigo {
       16,
       1
     );
+  }
+}
+
+class Nevasco extends Inimigo {
+  constructor(x, y) {
+    super(x, y, "#bec4ef", 80, 80, 8, random(0.1, 0.4), 999999, imgMother, 1.5);
+    this.dano=0;
+  }
+
+  automove() {
+    let centroX = this.xNave + this.w / 2;
+    let centroY = this.yNave + this.h / 2;
+    let jogadorX = player.xNave + 10;
+    let jogadorY = player.yNave + 10;
+    let dx = jogadorX - centroX;
+    let dy = jogadorY - centroY;
+    let distancia = sqrt(dx * dx + dy * dy);
+    if (distancia > 0) {
+      this.xNave += (dx / distancia) * 1.15;
+      this.yNave += (dy / distancia) * this.velocidade;
+    }
   }
 }
