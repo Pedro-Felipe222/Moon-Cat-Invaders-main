@@ -5,7 +5,7 @@ class Inimigo extends Nave {
   #direcao;
   #nextShot;
 
-  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1, yInicial=y) {
+  constructor(x, y, cor, l, a, vida, velocidade, intervaloTiro, imagem, escala = 1, direcao = 1, yInicial=y, nome= "inimigo") {
     super(x, y, cor, imagem);
 
     this.w = l;
@@ -22,6 +22,8 @@ class Inimigo extends Nave {
     this.#nextShot = tempoJogo + random(1000, 7000) * intervaloTiro;
     this.yInicial = yInicial;
     this.dano = 1;
+    this.vidaMaxima=vida;
+    this.nome=nome;
   }
 
   get vida() { return this.#vida; }
@@ -66,31 +68,31 @@ class Inimigo extends Nave {
 
 class Bigy extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, 'pink', 80, 80, 4, 1, 0.9, imgBigy, 1.5, direcao);
+    super(x, y, 'pink', 80, 80, 4, 1, 0.9, imgBigy, 1.5, direcao, y, "Bigy");
   }
 }
 
 class Smol extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 15, 15, 1, random(0.9,1.1), 1.5, imgSmol, 2.7, direcao);
+    super(x, y, 'purple', 15, 15, 1, random(0.9,1.1), 1.5, imgSmol, 2.7, direcao, y, "Smol");
   }
 }
 
 class Tresda extends Inimigo {
   constructor(x, y, direcao = "1") {
-    super(x, y, 'white', 40, 40, 1, random(0.9,1.1), 1, imgTresda, 1.5, direcao);
+    super(x, y, 'white', 40, 40, 1, random(0.9,1.1), 1, imgTresda, 1.5, direcao, y, "Tresda");
   }
 }
 
 class Ray extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'red', 40, 40, 1, random(0.4,0.6), 0.3, imgRay, 1.5, direcao);
+    super(x, y, 'red', 40, 40, 1, random(0.4,0.6), 0.3, imgRay, 1.5, direcao, y, "Ray");
   }
 }
 
 class Speed extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, '#27ff0a', 40, 40, 1, random(2.9,3.1), 1.5, imgSpeed, 1.5, direcao);
+    super(x, y, '#27ff0a', 40, 40, 1, random(2.9,3.1), 1.5, imgSpeed, 1.5, direcao, y, "Speed");
   }
   criarTiro() {
     somTiroInimigo.play()
@@ -110,8 +112,8 @@ class Speed extends Inimigo {
 
 
 class Tracker extends Inimigo {
-  constructor(x, y) {
-    super(x, y, "#f97901", 40, 40, 2, random(0.2,0.3), 999999, imgTracker, 1.5);
+  constructor(x, y, direcao = 1) {
+    super(x, y, "#f97901", 40, 40, 2, random(0.2,0.3), 999999, imgTracker, 1.5, direcao, y, "Tracker");
     this.dano=1;
   }
 
@@ -131,32 +133,26 @@ class Tracker extends Inimigo {
 }
 
 class muzzle extends Inimigo {
-  constructor(x, y) {
-    super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgMuzzle, 1.5, 1);
+  constructor(x, y, direcao = 1) {
+    super(x, y, '#ff0000', 40, 40, 2, 0, 1, imgMuzzle, 1.5, direcao, y, "Muzzle");
   }
 
   criarTiro() {
-    // Centro do muzzle
     somTiroInimigo.play()
     somTiroInimigo.rate(random(0.8, 1.5));
     let muzzleX = this.xNave + this.w / 2;
     let muzzleY = this.yNave + this.h;
-
-    // Centro do jogador
     let jogadorX = player.xNave + 10;
     let jogadorY = player.yNave + 10;
 
-    // Distância entre o muzzle e o jogador
     let dx = jogadorX - muzzleX;
     let dy = jogadorY - muzzleY;
 
     let distancia = sqrt(dx * dx + dy * dy);
 
-    // Calcula a direção do tiro
     let direcaoX = dx / distancia;
     let direcaoY = dy / distancia;
 
-    // Cria a bala na direção calculada
     return new Bullet(
       muzzleX,
       muzzleY,
@@ -271,7 +267,8 @@ class Lemeca extends Inimigo {
       x, y, 'pink',
       dados.w, dados.h,
       dados.vida, dados.velocidade,
-      dados.intervaloTiro, dados.imagem, escala, direcao
+      dados.intervaloTiro, dados.imagem, 
+      escala, direcao, y, "Lemeca"
     );
 
     this.estagio = estagio;
@@ -280,26 +277,21 @@ class Lemeca extends Inimigo {
 
 class Mother extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5, direcao);
-    this.proximoSmol = tempoJogo + random(15000, 19000);
+    super(x, y, "pink", 80, 80, 8, random(0.9,1.1), 9999, imgMother, 1.5, direcao, y, "Mother Schip");
+    this.proximoSmol = tempoJogo + random(3000, 6000);
   }
 
   automove() {
-    // Movimento horizontal
     this.xNave += this.velocidade * this.direcao;
-
-    // Inverte a direção ao atingir as bordas
     if (this.xNave <= 0 || this.xNave + this.w >= 600) {
       this.direcao *= -1;
     }
-
-    // Criação dos Smols
     if (tempoJogo >= this.proximoSmol) {
       enemies.push(new MotherSmol(
         this.xNave + this.w / 2,
         this.yNave + this.h + 30
       ));
-      this.proximoSmol = tempoJogo + random(15000, 19000);
+      this.proximoSmol = tempoJogo + random(14000, 18000);
       spawn.play();
       spawn.speed(random(0.6, 1));
       spawn.elt.preservesPitch = false;
@@ -335,7 +327,7 @@ class MotherSmol extends Smol {
 
 class Poison extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 0.5, imgPoison, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 0.5, imgPoison, 1.5, direcao, y, "Poison");
   }
 
   criarTiro() {
@@ -356,7 +348,7 @@ class Poison extends Inimigo {
 
 class FishBones extends Inimigo {
   constructor(x, y, direcao = -1) {
-    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 1, imgFishBones, 1.5, direcao);
+    super(x, y, 'purple', 40, 40, 1, random(0.9,1.1), 1, imgFishBones, 1.5, direcao, y, "Fishbones");
     this.recuperacao = 0;
   }
 
@@ -373,7 +365,7 @@ class FishBones extends Inimigo {
       }
     }
     else{
-      return; // Não se move se a vida for menor que 0
+      return;
     }
   }
   
@@ -436,7 +428,7 @@ class FishBones extends Inimigo {
 
 class Prilili extends Inimigo {
   constructor(x, y, direcao = -1, yInicial) {
-    super(x, y, 'purple', 15, 15, 1, 0.5, 99999, imgPrilili, 2.7, direcao, yInicial);
+    super(x, y, 'purple', 15, 15, 1, 0.5, 99999, imgPrilili, 2.7, direcao, yInicial, "Prilili");
     this.raioCura = 90;
     this.intervaloCura = random(30000,40000);
     this.proximaCura = tempoJogo + this.intervaloCura;
@@ -521,19 +513,19 @@ class Prilili extends Inimigo {
 
 class Escudeiro extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, 'pink', 40, 40, 2, random(0.4,0.6), 1.5, imgEscudeiro, 1.5, direcao);
+    super(x, y, 'pink', 40, 40, 2, random(0.4,0.6), 1.5, imgEscudeiro, 1.5, direcao, y, "Escudeiro");
   }
 }
 
 class Escudo extends Inimigo {
-  constructor(x, y) {
-    super(x, y, 'pink', 600, 80, 9999, 0, 999999, imgEscudoEscudeiro, 1);
+  constructor(x, y, direcao=1) {
+    super(x, y, 'pink', 600, 80, 9999, 0, 999999, imgEscudoEscudeiro, 1, direcao, y, "escudo");
   }
 }
 
 class Aqua extends Inimigo {
   constructor(x, y, direcao = 1) {
-    super(x, y, 'pink', 40, 40, 2, random(0.9,1.1), 1.5, imgAqua, 1.5, direcao);
+    super(x, y, 'pink', 40, 40, 2, random(0.9,1.1), 1.5, imgAqua, 1.5, direcao, y, "Helvetica Aqua");
   }
   criarTiro() {
     return new BulletAqua(
@@ -551,8 +543,8 @@ class Aqua extends Inimigo {
 }
 
 class Nevasco extends Inimigo {
-  constructor(x, y) {
-    super(x, y, "#bec4ef", 80, 80, 8, random(0.1, 0.4), 999999, imgMother, 1.5);
+  constructor(x, y, velocidade, direcao=1) {
+    super(x, y, "#bec4ef", 80, 80, 8, velocidade, 999999, imgMother, 1.5, direcao, y, "Nevasco");
     this.dano=0;
   }
 

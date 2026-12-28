@@ -4,7 +4,10 @@ let tempoJogo = 0;
 let ultimoFrame = 0;
 let jogoPausado = false;
 let x2;
+let inimigoSelecionado;
+let tempoBarraVida;
 
+var temp;
 var fundoTela;
 var imgBigy;
 var imgSmol;
@@ -56,6 +59,8 @@ var eliminacao
 var prililiCura
 var shieldDisabled
 var escudeiroBlock
+var blossom
+var bossFight
 
 var fonte2
 
@@ -163,11 +168,14 @@ async function setup() {
   prililiCura = await loadSound('assets/prililicura.wav')
   shieldDisabled = await loadSound('assets/shielddisabled.wav')
   escudeiroBlock = await loadSound('assets/escudeiroblock.wav')
+  blossom = createAudio('assets/musga/blossom.wav')
+  bossFight = createAudio('assets/musga/boss battle.wav')
 
   derrota.volume(0.1);
   vitoria.volume(0.1);
   cura.volume(0.08);
   golpeado.volume(0.02);
+  blossom.volume(0.15)
 
   fonte = await loadFont("assets/Daydream.otf");
   fonte2 = await loadFont("assets/Pixel Emulator.otf")
@@ -176,6 +184,11 @@ async function setup() {
 }
 
 function criarLevel(){
+  inimigoSelecionado = null;
+  tempoBarraVida = 0;
+  blossom.play();
+  blossom.loop();
+  blossom.volume(0.15);
   tempoJogo = int((tempoJogo-tempoInicio) / 1000)
   player = new Nave(300, 650, 'red', jogador);
   tempoInicio = millis()
@@ -569,11 +582,12 @@ function criarLevel(){
       x += random(75, 125);
     }
 
-    x = random(10, 40);
+    temp =random(0.18,0.2);
     for (let i = 0; i < 4; i++) {
+      x = random(0,520);;
       y = 350 + random(0, 20);
-      enemies.push(new Nevasco(x, y));
-      x += random(120, 180);
+      enemies.push(new Nevasco(x, y, temp));
+      temp+=random(0.05, 0.09)
     }
 
     enemies.push(new Escudo(0, 260))
@@ -752,6 +766,13 @@ function draw() {
     if(enemies.length === 0 && !venceu && !gameOver){
       venceu = true;
       vitoria.play();
+      blossom.volume(0.1);
+    }
+    if (
+      inimigoSelecionado !== null &&
+      tempoJogo < tempoBarraVida
+    ) {
+      mostrarVidaInimigo(inimigoSelecionado);
     }
   }
 }
@@ -850,10 +871,12 @@ function keyPressed() {
   //Pausar
   if (keyCode === 80 || keyCode == 77) {
     if(tela == "pausa"){
+      blossom.volume(0.15);
       tela = "jogo";
       jogoPausado = false;
       ultimoFrame = millis();
     } else{
+      blossom.volume(0.1);
       tela = "pausa";
       jogoPausado = true;
     }
@@ -987,7 +1010,10 @@ function collision() {
 
       if (hit) {
         enemies[j].vida--;
-
+        if(enemies[j].vida<100){
+          inimigoSelecionado = enemies[j];
+        }
+        tempoBarraVida = tempoJogo + 6000;
         shot.splice(i, 1);
 
         if (enemies[j] instanceof Escudo){
@@ -1026,7 +1052,7 @@ function collision() {
         else {
           let ehLemecaSemSom = (enemies[j] instanceof Lemeca) && ["1", "11", "12", "13"].includes(enemies[j].estagio);
           if (!ehLemecaSemSom) {
-            eliminacao.rate(random(0.6, 1.1));
+            eliminacao.rate(random(0.6, 1.2));
             eliminacao.play();
           }
           if (enemies[j] instanceof Escudeiro){
@@ -1099,6 +1125,7 @@ function playerCollision() {
 
       if (lives <= 0) {
         derrota.play();
+        blossom.volume(0.1)
         gameOver = true;
       }
     }
@@ -1142,11 +1169,24 @@ function trackerCollision() {
       enemies[i] instanceof MotherSmol ||
       enemies[i] instanceof Nevasco
     ) {
+      let inimigo = enemies[i];
+
+      let largura = inimigo.w;
+      let altura = inimigo.h;
+      let xColisao = inimigo.xNave;
+      let yColisao = inimigo.yNave;
+
+      if (inimigo instanceof Nevasco) {
+        largura *= 1.7;
+        altura *= 1.7;
+        xColisao -= inimigo.w / 2;
+        yColisao -= inimigo.h / 2;
+      }
       if (collideRectRect(
-        enemies[i].xNave,
-        enemies[i].yNave,
-        enemies[i].w,
-        enemies[i].h,
+        xColisao,
+        yColisao,
+        largura,
+        altura,
         player.xNave,
         player.yNave,
         20,
@@ -1173,9 +1213,10 @@ function trackerCollision() {
           enemies.splice(i, 1);
           if (lives <= 0){
             gameOver = true;
+            blossom.volume(0.1);
             derrota.play();
           }
-        } else if(enemies[i] instanceof Nevasco){
+        } if(enemies[i] instanceof Nevasco){
           score += calcularPontos(enemies[i]);
           tempoCongelado = tempoJogo + 5000;
           enemies.splice(i, 1);
@@ -1315,15 +1356,15 @@ function dividirLemeca(lemeca) {
 }
 
 function calcularPontos(inimigo) {
-  if (inimigo instanceof Bigy || Nevasco) {
+  if (inimigo instanceof Bigy || inimigo instanceof Nevasco) {
     return 150;
   }
 
-  if(inimigo instanceof Mother){
-    return 400;
+  else if(inimigo instanceof Mother){
+    return 600;
   }
 
-  if (inimigo instanceof Lemeca) {
+  else if (inimigo instanceof Lemeca) {
     if (inimigo.estagio === "1") {
       return 150;
     }
@@ -1335,9 +1376,10 @@ function calcularPontos(inimigo) {
     }
   }
 
-  else if(inimigo instanceof FishBones){
+  else if(inimigo instanceof FishBones || inimigo instanceof MotherSmol){
     return 0;
   }
+
   return 100;
 }
 
@@ -1387,4 +1429,40 @@ function congelou(){
   else{
     congelado = 1
   }
+}
+
+function mostrarVidaInimigo(inimigo) {
+  let x = 20;
+  let y = 116;
+
+  let largura = 190;
+  let altura = 15;
+
+  let divisao = largura / inimigo.vidaMaxima;
+
+  push();
+
+  fill(255);
+  noStroke();
+  textSize(18);
+  textAlign(LEFT, BOTTOM);
+  text(inimigo.nome, x, y - 10);
+  
+  for (let i = 0; i < inimigo.vidaMaxima; i++) {
+
+    if (i < inimigo.vida) {
+      fill(255);
+    } else {
+      fill(60);
+    }
+
+    rect(
+      x + i * divisao,
+      y,
+      divisao,
+      altura
+    );
+  }
+
+  pop();
 }
