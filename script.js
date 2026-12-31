@@ -59,6 +59,8 @@ var eliminacao
 var prililiCura
 var shieldDisabled
 var escudeiroBlock
+var nevascoGelo
+
 var blossom
 var bossFight
 
@@ -168,6 +170,9 @@ async function setup() {
   prililiCura = await loadSound('assets/prililicura.wav')
   shieldDisabled = await loadSound('assets/shielddisabled.wav')
   escudeiroBlock = await loadSound('assets/escudeiroblock.wav')
+  nevascoGelo = await loadSound('assets/nevascogelo.mp3')
+  
+  
   blossom = createAudio('assets/musga/blossom.wav')
   bossFight = createAudio('assets/musga/boss battle.wav')
 
@@ -582,12 +587,12 @@ function criarLevel(){
       x += random(75, 125);
     }
 
-    temp =random(0.18,0.2);
+    temp =random(0.19,0.21);
     for (let i = 0; i < 4; i++) {
       x = random(0,520);;
       y = 350 + random(0, 20);
       enemies.push(new Nevasco(x, y, temp));
-      temp+=random(0.05, 0.09)
+      temp+=random(0.07, 0.08)
     }
 
     enemies.push(new Escudo(0, 260))
@@ -1010,9 +1015,7 @@ function collision() {
 
       if (hit) {
         enemies[j].vida--;
-        if(enemies[j].vida<100){
-          inimigoSelecionado = enemies[j];
-        }
+        inimigoSelecionado = enemies[j];
         tempoBarraVida = tempoJogo + 6000;
         shot.splice(i, 1);
 
@@ -1177,8 +1180,8 @@ function trackerCollision() {
       let yColisao = inimigo.yNave;
 
       if (inimigo instanceof Nevasco) {
-        largura *= 1.7;
-        altura *= 1.7;
+        largura *= 2;
+        altura *= 2;
         xColisao -= inimigo.w / 2;
         yColisao -= inimigo.h / 2;
       }
@@ -1220,6 +1223,8 @@ function trackerCollision() {
           score += calcularPontos(enemies[i]);
           tempoCongelado = tempoJogo + 5000;
           enemies.splice(i, 1);
+          nevascoGelo.play()
+          nevascoGelo.rate(random (0.5,1.5))
         }
       }
     }
@@ -1281,8 +1286,7 @@ function melhoriaCollision() {
       melhoria[i].y,
       melhoria[i].r * 2
     )) {
-      maxAmmo++;
-      ammunitionCount = maxAmmo;
+      ammunitionCount += 10;
       cura.play();
       cura.elt.preservesPitch = false;
       cura.speed(random(0.7, 1.2)); 
@@ -1447,22 +1451,14 @@ function mostrarVidaInimigo(inimigo) {
   textSize(18);
   textAlign(LEFT, BOTTOM);
   text(inimigo.nome, x, y - 10);
-  
-  for (let i = 0; i < inimigo.vidaMaxima; i++) {
-
-    if (i < inimigo.vida) {
-      fill(255);
-    } else {
-      fill(60);
-    }
-
-    rect(
-      x + i * divisao,
-      y,
-      divisao,
-      altura
-    );
+  fill(60);
+  rect(x,y, largura, altura);
+  if(inimigo.vida<inimigo.vidaMaxima){
+    fill(255);
+    rect(x, y, (largura/inimigo.vidaMaxima*inimigo.vida), altura);
+  } else{
+    fill("#ce17f3");
+    rect(x,y, largura, altura);
   }
-
   pop();
 }

@@ -80,7 +80,7 @@ class Smol extends Inimigo {
 
 class Tresda extends Inimigo {
   constructor(x, y, direcao = "1") {
-    super(x, y, 'white', 40, 40, 1, random(0.9,1.1), 1, imgTresda, 1.5, direcao, y, "Tresda");
+    super(x, y, 'white', 40, 40, 2, random(0.9,1.1), 1, imgTresda, 1.5, direcao, y, "Crepuscular");
   }
 }
 
@@ -430,7 +430,7 @@ class Prilili extends Inimigo {
   constructor(x, y, direcao = -1, yInicial) {
     super(x, y, 'purple', 15, 15, 1, 0.5, 99999, imgPrilili, 2.7, direcao, yInicial, "Prilili");
     this.raioCura = 90;
-    this.intervaloCura = random(30000,40000);
+    this.intervaloCura = random(20000,45000);
     this.proximaCura = tempoJogo + this.intervaloCura;
 
     this.pulsoAtivo = false;
