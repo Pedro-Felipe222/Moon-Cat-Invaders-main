@@ -32,17 +32,18 @@ var imgLemeca121;
 var imgLemeca122;
 var imgLemeca131;
 var imgLemeca132;
-var imgTiroFishBone
-var imgTiroPoison
-var imgMotherSmol
-var imgFishBones
-var imgFishBones2
-var imgMother
-var imgPrilili
-var imgEscudeiro
-var imgTiroAqua
-var imgAqua
-var imgEscudoEscudeiro
+var imgTiroFishBone;
+var imgTiroPoison;
+var imgMotherSmol;
+var imgFishBones;
+var imgFishBones2;
+var imgMother;
+var imgPrilili;
+var imgEscudeiro;
+var imgTiroAqua;
+var imgAqua;
+var imgEscudoEscudeiro;
+var imgNevasco;
 
 var somTiro;
 var somTiroInimigo;
@@ -52,19 +53,19 @@ var cura;
 var hit;
 var block;
 var spawn;
-var lemecaSplit
-var fishBonesHit
-var fishBonesRespawn
-var eliminacao
-var prililiCura
-var shieldDisabled
-var escudeiroBlock
-var nevascoGelo
+var lemecaSplit;
+var fishBonesHit;
+var fishBonesRespawn;
+var eliminacao;
+var prililiCura;
+var shieldDisabled;
+var escudeiroBlock;
+var nevascoGelo;
 
-var blossom
-var bossFight
+var blossom;
+var bossFight;
 
-var fonte2
+var fonte2;
 
 var player;
 var enemies = [];
@@ -98,7 +99,7 @@ var invulneravelAte = 0;
 var tela = "menu";
 let jogoCarregado = false;
 var levelTeste = 10
-var level = 9;
+var level = 10;
 var x = 0;
 var congelado;
 var tempoCongelado;
@@ -154,6 +155,7 @@ async function setup() {
   imgTiroAqua = await loadImage("assets/tiroAqua.png")
   imgAqua = await loadImage("assets/aqua.png")
   imgEscudoEscudeiro = await loadImage("assets/escudoescudeiro.png")
+  imgNevasco = await loadImage("assets/imgnevasco.png")
 
   somTiro = await loadSound('assets/somtiro.mp3');
   somTiroInimigo = await loadSound('assets/somtiroinimigo.mp3');
@@ -592,7 +594,7 @@ function criarLevel(){
       x = random(0,520);;
       y = 350 + random(0, 20);
       enemies.push(new Nevasco(x, y, temp));
-      temp+=random(0.07, 0.08)
+      temp+=random(0.07, 0.14)
     }
 
     enemies.push(new Escudo(0, 260))

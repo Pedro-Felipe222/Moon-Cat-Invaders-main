@@ -544,7 +544,7 @@ class Aqua extends Inimigo {
 
 class Nevasco extends Inimigo {
   constructor(x, y, velocidade, direcao=1) {
-    super(x, y, "#bec4ef", 80, 80, 8, velocidade, 999999, imgMother, 1.5, direcao, y, "Nevasco");
+    super(x, y, "#bec4ef", 80, 80, 8, velocidade, 999999, imgNevasco, 1.5, direcao, y, "Nevasco");
     this.dano=0;
   }
 
